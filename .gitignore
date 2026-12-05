@@ -7,3 +7,13 @@ env/
 __pycache__/
 *.py[cod]
 *$py.class
+
+# Pruebas de Python
+.pytest_cache/
+
+# Dependencias y compilación del frontend
+node_modules/
+dist/
+
+# Caché local de npm
+.npm-cache/

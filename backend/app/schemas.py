@@ -1,0 +1,78 @@
+from typing import Annotated
+
+from pydantic import BaseModel, ConfigDict, Discriminator, Field, FiniteFloat, Tag
+
+from app.methods.biseccion import MAX_ITERATIONS, StopReason
+from app.utils.expressions import MAX_EXPRESSION_LENGTH
+
+
+class BisectionRequest(BaseModel):
+    model_config = ConfigDict(strict=True, extra="forbid")
+
+    expression: str = Field(min_length=1, max_length=MAX_EXPRESSION_LENGTH)
+    a: FiniteFloat
+    b: FiniteFloat
+    tolerance: FiniteFloat = Field(gt=0)
+    max_iterations: int = Field(ge=1, le=MAX_ITERATIONS)
+
+
+class SampleRequest(BaseModel):
+    model_config = ConfigDict(strict=True, extra="forbid")
+
+    family: str = Field(min_length=1, max_length=24)
+    coefficients: dict[str, FiniteFloat] = Field(min_length=2, max_length=4)
+    lower_bound: FiniteFloat
+    upper_bound: FiniteFloat
+
+
+class FamilyBisectionRequest(SampleRequest):
+    tolerance: FiniteFloat = Field(gt=0)
+    max_iterations: int = Field(ge=1, le=MAX_ITERATIONS)
+
+
+def _request_format(data):
+    if isinstance(data, dict):
+        return "family" if "family" in data or "coefficients" in data else "expression"
+    return "family" if isinstance(data, FamilyBisectionRequest) else "expression"
+
+
+BisectionInput = Annotated[
+    Annotated[FamilyBisectionRequest, Tag("family")]
+    | Annotated[BisectionRequest, Tag("expression")],
+    Discriminator(_request_format),
+]
+
+
+class FamilyResponse(BaseModel):
+    id: str
+    name: str
+    formula: str
+    coefficients: dict[str, float]
+    lower_bound: float
+    upper_bound: float
+    domain_start: float | None
+
+
+class SampleResponse(BaseModel):
+    x: list[float]
+    y: list[float | None]
+    endpoint_values: list[float | None]
+
+
+class IterationResponse(BaseModel):
+    iteration: int
+    a: float
+    b: float
+    midpoint: float
+    function_value: float
+    estimated_error: float
+
+
+class BisectionResponse(BaseModel):
+    root: float
+    function_value: float
+    iterations: int
+    estimated_error: float
+    converged: bool
+    reason: StopReason
+    history: list[IterationResponse]
