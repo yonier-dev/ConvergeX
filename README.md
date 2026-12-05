@@ -1,86 +1,160 @@
 # ConvergeX
 
-Simulador interactivo de métodos numéricos construido en Python con **PyQt6**, orientado a explorar y comparar algoritmos de aproximación matemática como series de Taylor, búsqueda de raíces (bisección y Newton-Raphson) e interpolación.
+Simulador universitario de métodos numéricos para estudiar algoritmos de aproximación matemática. ConvergeX V0.2 combina bisección, una gráfica cartesiana interactiva y el historial de intervalos para comparar cómo influyen la tolerancia y el límite de iteraciones.
 
-## Estructura del proyecto
+![ConvergeX V0.2 calculando una raíz cúbica con la gráfica, el intervalo inicial y la aproximación](docs/convergex-v02.webp)
+
+[Captura de la gráfica y el resultado en móvil](docs/convergex-v02-movil.webp)
+
+## Estado de la V0.2
+
+- La V0.2 ofrece bisección con cinco familias de funciones, coeficientes editables, gráfica interactiva e historial. El lanzador inicia FastAPI y Vite desde una terminal.
+- Quedan pendientes Newton-Raphson, secante, interpolación de Lagrange e interpolación de Newton. Las series de Taylor forman parte del alcance académico original.
+- El equipo está formado por cuatro estudiantes. Sus nombres quedan por completar.
+
+La aplicación web continúa el prototipo de escritorio en PyQt6. El backend usa Python, FastAPI, Pydantic y Uvicorn. El frontend usa HTML5, CSS3, JavaScript con módulos ES, Vite y Plotly.js Basic. La interfaz usa `fetch()` para enviar y recibir JSON. Vite reenvía las solicitudes bajo `/api` a FastAPI.
+
+## Instalación inicial
+
+Necesitas Python 3.11 o posterior con `venv` y `pip`, y Node.js 22.12 o posterior con npm. Ejecuta los comandos en la raíz del repositorio recién clonado.
+
+**Linux (Bash o Zsh)**
+
+```sh
+python3 -m venv backend/.venv
+backend/.venv/bin/python -m pip install -r backend/requirements.txt
+npm --prefix frontend ci
+```
+
+**Windows (PowerShell)**
+
+```powershell
+py -3 -m venv backend/.venv
+.\backend\.venv\Scripts\python.exe -m pip install -r backend\requirements.txt
+npm.cmd --prefix frontend ci
+```
+
+Las versiones de Python están fijadas en `backend/requirements.txt`. El archivo `frontend/package-lock.json` permite reproducir la instalación de npm.
+
+## Ejecución desde una terminal
+
+```sh
+python run.py
+```
+
+Si tu sistema usa el comando `python3`, ejecuta `python3 run.py`. En Windows con el lanzador de Python puedes ejecutar `py -3 run.py`. El script usa el intérprete dentro de `backend/.venv` y el Vite de `frontend/node_modules`. Localiza las carpetas a partir de la ruta de `run.py`, por lo que también puedes invocarlo desde otro directorio.
+
+La aplicación abre en [http://127.0.0.1:5173/](http://127.0.0.1:5173/). Usa `python run.py --no-browser` para evitar que se abra automáticamente. El lanzador comprueba la API en el puerto **8000** y la comunicación a través de Vite en el **5173**. `Ctrl+C` detiene ambos servidores. Si uno falla, el lanzador detiene el otro y muestra el error.
+
+### Arranque independiente para desarrollo
+
+Desde la raíz, usa una terminal para cada proceso.
+
+| Proceso | Linux | Windows (PowerShell) |
+| --- | --- | --- |
+| FastAPI | `cd backend` y luego `.venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000` | `cd backend` y luego `.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000` |
+| Vite | `cd frontend` y luego `npm run dev` | `cd frontend` y luego `npm.cmd run dev` |
+
+## Familias y ejemplos
+
+| Familia | Fórmula general | Ejemplo e intervalo inicial | Raíz de referencia |
+| --- | --- | --- | --- |
+| Cuadrática | a·x² + b·x + c | x² − 4 en [0, 3] | 2 |
+| Cúbica | a·x³ + b·x² + c·x + d | x³ − x − 2 en [1, 2] | 1.5213797068 |
+| Exponencial | a·e^(b·x) + c | e^x − 3 en [0, 2] | 1.0986122887 |
+| Logarítmica | a·ln(x) + b, con x > 0 | ln(x) − 1 en [0.5, 4] | 2.7182818285 |
+| Trigonométrica | a·sin(b·x) + c, en radianes | sin(x) − 0.5 en [0, 1.5] | 0.5235987756 |
+
+Al abrir ConvergeX se grafica el ejemplo cúbico. Selecciona otra familia para cargar sus coeficientes e intervalo. Edita los valores o usa **Restaurar ejemplo** para recuperar los de la familia activa. Pulsa **Calcular raíz** para ver el resultado y la tabla de iteraciones.
+
+La gráfica sombrea el intervalo inicial y marca sus extremos sobre el eje horizontal. Al pasar el cursor por un extremo se muestra su evaluación, si está definida. El marcador de la aproximación se dibuja en `(x, f(x))`. El rombo verde indica convergencia y el rombo ámbar vacío indica la última aproximación cuando se alcanza un límite. Arrastra sobre la gráfica en modo **Zoom** o **Mover**, y pulsa **Restaurar vista** para recuperar la escala automática.
+
+Python calcula 401 puntos de la curva en el intervalo y un margen visual. Plotly dibuja esos puntos con el paquete local de npm. Los valores fuera del dominio o del rango numérico se envían como `null` y la curva deja un hueco. Un intervalo muy amplio o una función de alta frecuencia pueden requerir una ventana más estrecha para apreciar el detalle del muestreo.
+
+## Criterio de convergencia
+
+Para una función continua en `[a, b]`, un cambio de signo garantiza que hay una raíz dentro del intervalo. En cada paso se calcula el punto medio `m` y se conserva el subintervalo que mantiene el cambio de signo. La cota teórica es `(b - a)/2`. El algoritmo usa `max(m - a, b - m)` para tener en cuenta el redondeo del punto medio.
+
+El método converge si una evaluación da cero o si la cota es menor o igual a la tolerancia. Una raíz en un extremo tiene cero iteraciones y error cero. Si se agotan las iteraciones o la precisión numérica impide reducir el intervalo antes de cumplir la tolerancia, se muestra la última aproximación sin marcarla como convergente.
+
+Con el ejemplo cúbico, tolerancia `0.0001` y máximo de `100` iteraciones, el resultado es `1.52142333984375` en 14 pasos con cota `0.00006103515625`.
+
+## Arquitectura
 
 ```text
 ConvergeX/
-├── LICENSE
-├── README.md
-├── requirements.txt
-└── src/
-    ├── main.py
-    ├── methods/
-    │   ├── bisection.py
-    │   ├── interpolation.py
-    │   ├── newton.py
-    │   └── taylor.py
-    └── ui/
-        └── main_window.py
+├── run.py
+├── backend/
+│   ├── app/
+│   │   ├── main.py y schemas.py  # Aplicación y contratos JSON
+│   │   ├── methods/             # Bisección, catálogo y muestreo
+│   │   ├── routes/              # Endpoints HTTP
+│   │   └── utils/expressions.py # Evaluador restringido de la V0.1
+│   ├── tests/
+│   └── requirements.txt
+├── frontend/
+│   ├── index.html
+│   ├── src/css/styles.css
+│   ├── src/js/                  # API, gráfica reutilizable y formulario
+│   ├── package.json
+│   ├── package-lock.json
+│   └── vite.config.js
+└── docs/                        # Capturas optimizadas
 ```
 
-## Configuración del entorno virtual
+## API REST
 
-El entorno virtual (`.venv/`) **no se sube al repositorio** para mantenerlo limpio y evitar conflictos entre sistemas operativos o versiones de paquetes. Cada desarrollador crea su propio entorno local e instala las dependencias desde `requirements.txt`.
+Consulta el contrato interactivo en [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs).
 
-### Linux (Bash / Zsh)
+| Método y ruta | Respuesta |
+| --- | --- |
+| `GET /api/health` | `200` con `{"status":"ok"}` |
+| `GET /api/functions` | Identificadores de familias, fórmulas, coeficientes e intervalos predeterminados |
+| `POST /api/functions/sample` | Listas `x` e `y` alineadas y `endpoint_values` para el extremo inferior y el superior |
+| `POST /api/methods/bisection` | Aproximación, evaluación de la función, error, convergencia e historial |
 
-1. Crear el entorno virtual en la raíz del proyecto:
-   ```bash
-   python3 -m venv .venv
-   ```
+Este cuerpo solicita la bisección del ejemplo cúbico.
 
-2. Activar el entorno virtual:
-   ```bash
-   source .venv/bin/activate
-   ```
+```json
+{
+  "family": "cubic",
+  "coefficients": {
+    "coefficient_a": 1,
+    "coefficient_b": 0,
+    "coefficient_c": -1,
+    "coefficient_d": -2
+  },
+  "lower_bound": 1,
+  "upper_bound": 2,
+  "tolerance": 0.0001,
+  "max_iterations": 100
+}
+```
 
-3. Instalar dependencias:
-   ```bash
-   pip install --upgrade pip
-   pip install -r requirements.txt
-   ```
+Para obtener puntos con `/api/functions/sample`, envía el mismo cuerpo sin `tolerance` ni `max_iterations`. Envía exactamente los coeficientes que devuelve el catálogo para la familia. Los coeficientes y extremos deben ser finitos y el extremo inferior debe ser estrictamente menor que el superior. La tolerancia debe ser positiva y finita. El máximo de iteraciones admite enteros del 1 al 1000.
 
-4. Desactivar el entorno cuando termines:
-   ```bash
-   deactivate
-   ```
+Bisección devuelve `root`, `function_value`, `iterations`, `estimated_error`, `converged`, `reason` e `history`. Los motivos de parada son `exact_root`, `tolerance`, `iteration_limit` y `precision_limit`. Cada paso conserva `iteration`, `a`, `b`, `midpoint`, `function_value` y `estimated_error`. Los límites de iteraciones y precisión producen un resultado `200` con `converged: false`. Las peticiones inválidas devuelven `422` con un mensaje o una lista de errores por campo en `detail`.
 
-### Windows (PowerShell)
+### Compatibilidad con la V0.1
 
-1. Crear el entorno virtual en la raíz del proyecto:
-   ```powershell
-   python -m venv .venv
-   ```
+`POST /api/methods/bisection` también acepta `{"expression":"x^3-x-2","a":1,"b":2,"tolerance":0.0001,"max_iterations":100}`. El evaluador conserva la validación del árbol de sintaxis, con 200 caracteres, 64 nodos y 16 niveles como límites. Admite `x`, `pi`, `e`, paréntesis, números decimales o científicos, multiplicación explícita `*`, los operadores `+ - / ^ **` y las funciones `abs`, `sqrt`, `sin`, `cos`, `tan`, `exp`, `log` y `log10`.
 
-2. Activar el entorno virtual:
-   ```powershell
-   .venv\Scripts\Activate.ps1
-   ```
-   *(Si PowerShell bloquea la ejecución de scripts, puedes usar `cmd` con `.venv\Scripts\activate.bat` o habilitar scripts locales con `Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser`.)*
+## Pruebas y compilación
 
-3. Instalar dependencias:
-   ```powershell
-   python -m pip install --upgrade pip
-   pip install -r requirements.txt
-   ```
+Desde `backend/` ejecuta `.venv/bin/python -m pytest` en Linux o `.\.venv\Scripts\python.exe -m pytest` en Windows. Sustituye `pytest` por `pip check` para comprobar el entorno. HTTPX ejecuta las pruebas de la API directamente contra FastAPI.
 
-4. Desactivar el entorno cuando termines:
-   ```powershell
-   deactivate
-   ```
+Desde `frontend/` ejecuta `npm run build` para compilar la interfaz en `dist/`.
 
-## Ejecutar la aplicación
+## Cómo añadir un método
 
-Con el entorno virtual activado:
+1. Implementa la lógica matemática en un módulo propio de `backend/app/methods/`. Puedes reutilizar el catálogo si el método recibe una de las familias existentes.
+2. Define sus modelos de entrada y salida en `backend/app/schemas.py`.
+3. Agrega el endpoint en `backend/app/routes/` y registra su router bajo `/api/methods` en `backend/app/main.py`.
+4. Incorpora el formulario y la navegación en el frontend. Crea un módulo en `frontend/src/js/methods/` y reutiliza `function-plot.js` si el método necesita dibujar una función.
+5. Añade pruebas del algoritmo y de la API en `backend/tests/`.
 
-* **Linux:**
-  ```bash
-  python3 src/main.py
-  ```
+## Diseño y licencias
 
-* **Windows:**
-  ```powershell
-  python src\main.py
-  ```
+La interfaz está inspirada en Tokyo Night. La jerarquía tipográfica y los criterios de composición siguen la skill `frontend-design` de Anthropic, consultada en la revisión `41bbe19d1a1a7eaab5e7bb9050a417e5c6cffc8f` y publicada bajo Apache 2.0. [Pautas de diseño](https://github.com/anthropics/skills/blob/41bbe19d1a1a7eaab5e7bb9050a417e5c6cffc8f/skills/frontend-design/SKILL.md) y [licencia](https://github.com/anthropics/skills/blob/41bbe19d1a1a7eaab5e7bb9050a417e5c6cffc8f/skills/frontend-design/LICENSE.txt).
+
+El proyecto conserva su [licencia original](LICENSE). La dependencia nueva es `plotly.js-basic-dist-min` 4.3.1, distribuida bajo licencia MIT. [Licencia de Plotly.js](https://github.com/plotly/plotly.js/blob/master/LICENSE).
