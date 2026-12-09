@@ -5,6 +5,8 @@ const fieldLabels = {
   upper_bound: 'Extremo superior',
   tolerance: 'Tolerancia',
   max_iterations: 'Máximo de iteraciones',
+  points: 'Puntos',
+  evaluation_point: 'Punto de evaluación',
 };
 
 async function request(path, parameters, signal) {
@@ -40,3 +42,6 @@ async function request(path, parameters, signal) {
 export const listFamilies = () => request('/api/functions');
 export const sampleFunction = (parameters, signal) => request('/api/functions/sample', parameters, signal);
 export const solveBisection = (parameters, signal) => request('/api/methods/bisection', parameters, signal);
+//Endpoint para comunicarme con diviciones divididas de newton
+export const solveDividedDifferences = (parameters, signal) =>
+  request('/api/interpolation/divided-differences', parameters, signal);

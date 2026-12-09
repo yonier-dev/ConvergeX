@@ -76,3 +76,25 @@ class BisectionResponse(BaseModel):
     converged: bool
     reason: StopReason
     history: list[IterationResponse]
+
+class InterpolationPoint(BaseModel):#Punto x ,y Ingresado por el usuario
+    model_config = ConfigDict(strict=True, extra="forbid")
+
+    x: FiniteFloat
+    y: FiniteFloat
+
+
+class DividedDifferencesRequest(BaseModel):#Datos que recibe el backend
+    model_config = ConfigDict(strict=True, extra="forbid")
+        #Contiene una lista de puntos y un valor opcional donde evaluar polinomio
+    points: list[InterpolationPoint] = Field(min_length=2, max_length=100)
+    evaluation_point: FiniteFloat | None = None
+
+
+class DividedDifferencesResponse(BaseModel):#Representa resultados que devuelve el backend
+    x_values: list[float]  
+    table: list[list[float | None]]
+    coefficients: list[float]
+    evaluation_point: float | None
+    evaluation_result: float | None
+

@@ -273,3 +273,62 @@ td:nth-child(4) { color: var(--cyan); }
 @media (prefers-reduced-motion: reduce) {
   .calculate-button { transition: none; }
 }
+
+
+/* Interpolación de Newton */
+
+.points-container {
+  display: grid;
+  gap: .55rem;
+  margin-top: .65rem;
+}
+
+.point-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+  align-items: end;
+  gap: .5rem;
+}
+
+.remove-point {
+  min-height: 2.35rem;
+  padding: .35rem .6rem;
+  border: 1px solid var(--control-border);
+  border-radius: .25rem;
+  background: var(--background);
+  color: var(--error);
+}
+
+.remove-point:hover {
+  border-color: var(--error);
+}
+
+#add-point {
+  margin-top: .55rem;
+}
+
+.polynomial-label {
+  margin-top: .9rem;
+  color: var(--text-subtle);
+  font-size: .8rem;
+  font-weight: 650;
+}
+
+#polynomial-container {
+  margin-top: .75rem;
+  padding-top: .75rem;
+  border-top: 1px solid var(--border);
+}
+
+#polynomial-expression {
+  margin-top: .35rem;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 24rem) {
+  .point-row {
+    gap: .3rem;
+  }
+}
+

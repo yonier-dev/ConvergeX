@@ -2,8 +2,12 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
+#fastapi dev app/main.py para montar servidor
+#http://127.0.0.1:5173/#main
+
 from app.routes.biseccion import router as bisection_router
 from app.routes.functions import router as functions_router
+from app.routes.interpolation import router as interpolation_router #Ruta para el metodo interpolation
 
 app = FastAPI(title="ConvergeX", version="0.2.0")
 app.include_router(bisection_router, prefix="/api/methods", tags=["Búsqueda de raíces"])
@@ -49,3 +53,9 @@ async def validation_error(request: Request, exc: RequestValidationError) -> JSO
 @app.get("/api/health", tags=["Sistema"], summary="Comprobar el estado de la API")
 def health() -> dict[str, str]:
     return {"status": "ok"}
+
+app.include_router(
+    interpolation_router,
+    prefix="/api/interpolation",
+    tags=["Interpolación"],
+)
