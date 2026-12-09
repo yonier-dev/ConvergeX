@@ -1,0 +1,195 @@
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#1a1b26">
+    <title>Interpolación de Newton | ConvergeX</title>
+    <script type="module" src="/src/js/interpolation-main.js"></script>
+  </head>
+
+  <body>
+    <a class="skip-link" href="#main">Saltar al contenido</a>
+
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">∿</span>
+        <div>
+          <p class="brand-name">ConvergeX</p>
+          <p class="brand-caption">Métodos numéricos</p>
+        </div>
+      </div>
+
+      <nav aria-label="Métodos numéricos">
+        <div>
+          <h2>Búsqueda de raíces</h2>
+          <ul>
+            <li><a class="current-method" href="/" >Bisección</a></li> 
+            <li class="pending-method"><span>Newton-Raphson</span><small>Pendiente</small></li>
+            <li class="pending-method"><span>Secante</span><small>Pendiente</small></li>
+          </ul>
+        </div>
+
+        <div>
+          <h2>Interpolación</h2>
+          <ul>
+            <li class="pending-method"><span>Lagrange</span><small>Pendiente</small></li>
+            <li>
+              <a class="current-method" href="/interpolation.html" aria-current="page">
+                Newton
+              </a>
+            </li>
+          </ul>
+        </div>
+      </nav>
+
+      <p class="version">Versión 0.3</p>
+    </aside>
+
+    <main id="main" tabindex="-1">
+      <header class="page-heading">
+        <h1>Interpolación de Newton</h1>
+        <p>
+          Construye un polinomio interpolante a partir de puntos conocidos
+          mediante el método de diferencias divididas.
+        </p>
+      </header>
+
+      <div class="workspace">
+
+        <!-- Parámetros -->
+        <section class="parameters panel" aria-labelledby="parameters-title">
+          <header class="section-heading">
+            <h2 id="parameters-title">Puntos de interpolación</h2>
+            <button id="example" class="text-button" type="button">
+              Restaurar ejemplo
+            </button>
+          </header>
+
+          <form id="newton-form">
+            <fieldset>
+              <legend>Coordenadas de los puntos</legend>
+
+              <div id="points-container" class="points-container">
+                <!-- Los puntos se generan con JavaScript -->
+              </div>
+
+              <button id="add-point" class="text-button" type="button">
+                + Agregar punto
+              </button>
+            </fieldset>
+
+            <fieldset>
+              <legend>Evaluación del polinomio</legend>
+
+              <div>
+                <label for="evaluation-point">Valor de x</label>
+                <input
+                  type="number"
+                  id="evaluation-point"
+                  name="evaluation_point"
+                  step="any"
+                  placeholder="Ej. 2.5"
+                >
+              </div>
+            </fieldset>
+
+            <button id="calculate" class="calculate-button" type="submit">
+              Calcular interpolación
+            </button>
+
+            <p id="form-error" class="form-error" role="alert"></p>
+          </form>
+        </section>
+
+        <!-- Gráfica -->
+        <section class="chart-panel panel" aria-labelledby="chart-title">
+          <header class="section-heading">
+            <div class="chart-heading">
+              <h2 id="chart-title">Gráfica del polinomio</h2>
+              <p id="current-polynomial" class="expression"></p>
+            </div>
+
+            <div id="plot-controls" class="plot-controls"
+                 aria-label="Controles de la gráfica" role="group">
+              <button type="button" data-mode="zoom"
+                      aria-pressed="true">Zoom</button>
+              <button type="button" data-mode="pan"
+                      aria-pressed="false">Mover</button>
+              <button type="button" data-reset>Restaurar vista</button>
+            </div>
+          </header>
+
+          <div
+            id="interpolation-plot"
+            class="function-plot"
+            role="img"
+            aria-label="Gráfica del polinomio interpolante y sus puntos"
+          ></div>
+
+          <ul class="plot-legend" aria-label="Leyenda">
+            <li><i class="legend-line" aria-hidden="true"></i> Polinomio</li>
+            <li><i class="legend-endpoint" aria-hidden="true"></i> Puntos ingresados</li>
+          </ul>
+
+          <p id="plot-status" class="plot-status" role="status">
+            Ingresa los puntos para calcular el polinomio.
+          </p>
+        </section>
+      </div>
+
+      <!-- Resultado -->
+      <section class="results panel" aria-labelledby="results-title">
+        <header class="section-heading">
+          <h2 id="results-title">Resultado</h2>
+          <p id="result-status" class="result-status" role="status">
+            Calcula la interpolación para ver los resultados.
+          </p>
+        </header>
+
+        <dl id="result-values" class="metrics" hidden>
+          <div class="root-value">
+            <dt>Grado del polinomio</dt>
+            <dd id="polynomial-degree"></dd>
+          </div>
+
+          <div>
+            <dt>Número de puntos</dt>
+            <dd id="point-count"></dd>
+          </div>
+
+          <div>
+            <dt>Valor de evaluación</dt>
+            <dd id="evaluation-result"></dd>
+          </div>
+        </dl>
+
+        <div id="polynomial-container" hidden>
+          <p class="polynomial-label">Polinomio interpolante</p>
+          <p id="polynomial-expression" class="expression"></p>
+        </div>
+      </section>
+
+      <!-- Tabla -->
+      <section id="history" class="history panel" aria-labelledby="history-title" hidden>
+        <header class="section-heading">
+          <h2 id="history-title">Tabla de diferencias divididas</h2>
+          <p id="history-note">Coeficientes de Newton organizados por orden.</p>
+        </header>
+
+        <div class="table-wrapper" role="region"
+             aria-labelledby="history-title" tabindex="0">
+          <table>
+            <thead id="difference-headers"></thead>
+            <tbody id="difference-rows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <noscript>
+        <p>Activa JavaScript para utilizar ConvergeX.</p>
+      </noscript>
+    </main>
+  </body>
+</html>

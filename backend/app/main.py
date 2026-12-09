@@ -1,0 +1,61 @@
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+
+#fastapi dev app/main.py para montar servidor
+#http://127.0.0.1:5173/#main
+
+from app.routes.biseccion import router as bisection_router
+from app.routes.functions import router as functions_router
+from app.routes.interpolation import router as interpolation_router #Ruta para el metodo interpolation
+
+app = FastAPI(title="ConvergeX", version="0.2.0")
+app.include_router(bisection_router, prefix="/api/methods", tags=["Búsqueda de raíces"])
+app.include_router(functions_router, prefix="/api/functions", tags=["Familias de funciones"])
+
+_VALIDATION_MESSAGES = {
+    "missing": "Campo obligatorio.",
+    "float_type": "Ingresa un número.",
+    "finite_number": "Ingresa un número finito.",
+    "int_type": "Ingresa un número entero.",
+    "string_type": "Ingresa texto.",
+    "string_too_short": "Ingresa texto.",
+    "string_too_long": "El texto supera la longitud permitida.",
+    "dict_type": "Envía los coeficientes en un objeto JSON.",
+    "too_short": "Faltan coeficientes.",
+    "too_long": "Se recibieron demasiados coeficientes.",
+    "greater_than": "El valor debe ser mayor que el mínimo permitido.",
+    "greater_than_equal": "El valor es menor que el mínimo permitido.",
+    "less_than_equal": "El valor supera el máximo permitido.",
+    "extra_forbidden": "Campo no admitido.",
+    "json_invalid": "El cuerpo de la solicitud debe ser JSON válido.",
+    "model_attributes_type": "Envía los parámetros en un objeto JSON.",
+}
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error(request: Request, exc: RequestValidationError) -> JSONResponse:
+    detail = []
+    for error in exc.errors():
+        location = error["loc"]
+        if request.url.path == "/api/methods/bisection" and location[:2] in (
+            ("body", "expression"), ("body", "family"),
+        ):
+            location = location[:1] + location[2:]
+        detail.append({
+            "loc": location,
+            "type": error["type"],
+            "msg": _VALIDATION_MESSAGES.get(error["type"], "Valor inválido."),
+        })
+    return JSONResponse(status_code=422, content={"detail": detail})
+
+
+@app.get("/api/health", tags=["Sistema"], summary="Comprobar el estado de la API")
+def health() -> dict[str, str]:
+    return {"status": "ok"}
+
+app.include_router(
+    interpolation_router,
+    prefix="/api/interpolation",
+    tags=["Interpolación"],
+)
