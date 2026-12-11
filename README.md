@@ -6,10 +6,10 @@ Simulador universitario de métodos numéricos para estudiar algoritmos de aprox
 
 [Captura de la gráfica y el resultado en móvil](docs/convergex-v02-movil.webp)
 
-## Estado de la V0.2
+## Estado actual (V0.4)
 
-- La V0.2 ofrece bisección con cinco familias de funciones, coeficientes editables, gráfica interactiva e historial. El lanzador inicia FastAPI y Vite desde una terminal.
-- Quedan pendientes Newton-Raphson, secante, interpolación de Lagrange e interpolación de Newton. Las series de Taylor forman parte del alcance académico original.
+- **Métodos disponibles**: Bisección, Series de Taylor con cálculo de error y cota de Lagrange, Interpolación por diferencias divididas de Newton, y Ajuste de curvas por mínimos cuadrados (lineal y modelo exponencial linealizado). El lanzador inicia FastAPI y Vite desde una terminal.
+- **Métodos pendientes**: Newton-Raphson, método de la secante e interpolación de Lagrange.
 - El equipo está formado por cuatro estudiantes. Sus nombres quedan por completar.
 
 La aplicación web continúa el prototipo de escritorio en PyQt6. El backend usa Python, FastAPI, Pydantic y Uvicorn. El frontend usa HTML5, CSS3, JavaScript con módulos ES, Vite y Plotly.js Basic. La interfaz usa `fetch()` para enviar y recibir JSON. Vite reenvía las solicitudes bajo `/api` a FastAPI.
@@ -112,6 +112,10 @@ Consulta el contrato interactivo en [http://127.0.0.1:8000/docs](http://127.0.0.
 | `GET /api/functions` | Identificadores de familias, fórmulas, coeficientes e intervalos predeterminados |
 | `POST /api/functions/sample` | Listas `x` e `y` alineadas y `endpoint_values` para el extremo inferior y el superior |
 | `POST /api/methods/bisection` | Aproximación, evaluación de la función, error, convergencia e historial |
+| `GET /api/methods/taylor/functions` | Catálogo de familias con centro, punto de evaluación y orden predeterminados para Taylor |
+| `POST /api/methods/taylor` | Polinomio de Taylor, valor exacto, errores verdadero/relativo, cota de Lagrange, desglose por orden y curvas |
+| `POST /api/interpolation/divided-differences` | Tabla de diferencias divididas, coeficientes del polinomio de Newton y evaluación opcional |
+| `POST /api/methods/curve-fitting` | Parámetros de regresión lineal o exponencial, `R²`, sumatorias normales, tabla de residuos y curva ajustada |
 
 Este cuerpo solicita la bisección del ejemplo cúbico.
 

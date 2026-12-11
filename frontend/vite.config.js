@@ -1,6 +1,20 @@
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 
+const rootDir = dirname(fileURLToPath(import.meta.url));
+
 export default defineConfig({
+  build: {
+    rollupOptions: {
+      input: {
+        main: resolve(rootDir, 'index.html'),
+        taylor: resolve(rootDir, 'taylor.html'),
+        interpolation: resolve(rootDir, 'interpolation.html'),
+        curveFitting: resolve(rootDir, 'curve-fitting.html'),
+      },
+    },
+  },
   server: {
     host: '127.0.0.1',
     port: 5173,

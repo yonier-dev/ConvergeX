@@ -3,6 +3,8 @@ from typing import Annotated
 from pydantic import BaseModel, ConfigDict, Discriminator, Field, FiniteFloat, Tag
 
 from app.methods.biseccion import MAX_ITERATIONS, StopReason
+from app.methods.curve_fitting import MAX_FITTING_POINTS, CurveModel
+from app.methods.taylor import MAX_TAYLOR_ORDER
 from app.utils.expressions import MAX_EXPRESSION_LENGTH
 
 
@@ -97,4 +99,120 @@ class DividedDifferencesResponse(BaseModel):#Representa resultados que devuelve 
     coefficients: list[float]
     evaluation_point: float | None
     evaluation_result: float | None
+
+
+class TaylorFamilyResponse(BaseModel):
+    id: str
+    name: str
+    formula: str
+    coefficients: dict[str, float]
+    center: float
+    evaluation_point: float
+    order: int
+    domain_start: float | None
+
+
+class TaylorRequest(BaseModel):
+    model_config = ConfigDict(strict=True, extra="forbid")
+
+    family: str = Field(min_length=1, max_length=24)
+    coefficients: dict[str, FiniteFloat] = Field(min_length=2, max_length=4)
+    center: FiniteFloat
+    evaluation_point: FiniteFloat
+    order: int = Field(ge=0, le=MAX_TAYLOR_ORDER)
+
+
+class TaylorTermResponse(BaseModel):
+    order: int
+    derivative: float
+    coefficient: float
+    term_value: float
+    partial_sum: float
+    absolute_error: float
+    approximate_error: float | None
+
+
+class TaylorCurveResponse(BaseModel):
+    order: int
+    y: list[float | None]
+
+
+class TaylorPlotResponse(BaseModel):
+    x: list[float]
+    exact_y: list[float | None]
+    taylor_y: list[float | None]
+    intermediate_curves: list[TaylorCurveResponse]
+    center_value: float
+
+
+class TaylorResponse(BaseModel):
+    family: str
+    center: float
+    evaluation_point: float
+    order: int
+    exact_value: float
+    approximation: float
+    absolute_error: float
+    relative_error: float | None
+    relative_error_percent: float | None
+    truncation_error_bound: float
+    coefficients: list[float]
+    terms: list[TaylorTermResponse]
+    plot: TaylorPlotResponse
+
+
+class CurveFittingRequest(BaseModel):
+    model_config = ConfigDict(strict=True, extra="forbid")
+
+    model: CurveModel
+    points: list[InterpolationPoint] = Field(min_length=2, max_length=MAX_FITTING_POINTS)
+    evaluation_point: FiniteFloat | None = None
+
+
+class LeastSquaresSumsResponse(BaseModel):
+    count: int
+    sum_x: float
+    sum_y: float
+    sum_xx: float
+    sum_xy: float
+    mean_x: float
+    mean_y: float
+    sum_ln_y: float | None
+    sum_x_ln_y: float | None
+    mean_ln_y: float | None
+
+
+class FittedPointResponse(BaseModel):
+    index: int
+    x: float
+    y: float
+    transformed_y: float | None
+    predicted_y: float
+    residual: float
+    squared_error: float
+
+
+class CurveFitPlotResponse(BaseModel):
+    x: list[float]
+    y: list[float | None]
+
+
+class CurveFittingResponse(BaseModel):
+    model: CurveModel
+    parameter_a: float
+    parameter_b: float
+    linearized_intercept: float | None
+    r_squared: float
+    linearized_r_squared: float
+    correlation: float
+    sse: float
+    sst: float
+    rmse: float
+    standard_error: float
+    evaluation_point: float | None
+    evaluation_result: float | None
+    sums: LeastSquaresSumsResponse
+    points: list[FittedPointResponse]
+    plot: CurveFitPlotResponse
+
 

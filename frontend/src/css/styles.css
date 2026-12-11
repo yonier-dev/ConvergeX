@@ -83,6 +83,21 @@ button:disabled, button[aria-disabled="true"] { opacity: .65; cursor: default; }
 .sidebar nav { display: grid; align-content: start; gap: 1.25rem; }
 nav h2 { font-size: .76rem; font-weight: 650; color: var(--text-subtle); }
 nav ul { list-style: none; padding: 0; margin: .4rem 0 0; }
+.nav-method {
+  display: block;
+  padding: .45rem .55rem;
+  border-left: 2px solid transparent;
+  border-radius: .15rem;
+  color: var(--text);
+  text-decoration: none;
+  font-size: .86rem;
+  font-weight: 560;
+}
+.nav-method:hover {
+  color: var(--heading);
+  background: var(--surface);
+  border-left-color: var(--control-border);
+}
 .current-method {
   display: block;
   padding: .5rem .55rem;
@@ -213,8 +228,13 @@ select { margin-top: .35rem; }
 .plot-legend li { display: inline-flex; align-items: center; gap: .4rem; font-size: .75rem; color: var(--text-subtle); }
 .plot-legend i { display: inline-block; flex: 0 0 auto; }
 .legend-line { width: 1rem; border-top: 2px solid var(--cyan); }
+.legend-taylor { width: 1rem; border-top: 2px dashed var(--violet); }
+.legend-partial { width: 1rem; border-top: 1.5px dotted var(--axis-zero); }
+.legend-error { width: .9rem; border-top: 2px dotted var(--warning); }
 .legend-interval { width: .8rem; height: .75rem; border: 1px dotted var(--violet); background: var(--interval-fill); }
 .legend-endpoint { width: .55rem; height: .55rem; border: 1.5px solid var(--violet); border-radius: 50%; }
+.legend-point-filled { width: .55rem; height: .55rem; background: var(--violet); border: 1px solid var(--heading); border-radius: 50%; }
+.legend-diamond { width: .53rem; height: .53rem; transform: rotate(45deg); background: var(--success); }
 #plot-root-legend i { width: .53rem; height: .53rem; transform: rotate(45deg); background: var(--success); }
 #plot-root-legend[data-state="warning"] i { border: 1px solid var(--warning); background: transparent; }
 .plot-status:not(:empty) { color: var(--warning); font-size: .8rem; margin-top: .4rem; overflow-wrap: anywhere; }
@@ -225,7 +245,7 @@ select { margin-top: .35rem; }
 .result-status[data-state="warning"] { color: var(--warning); }
 .metrics {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
   gap: .6rem 1rem;
   border-top: 1px solid var(--border);
   margin-top: .75rem;
@@ -239,16 +259,26 @@ table { width: 100%; border-collapse: collapse; white-space: nowrap; font-size: 
 th, td { text-align: right; padding: .5rem .65rem; border-bottom: 1px solid var(--border); }
 thead { background: var(--surface); }
 thead th { font-weight: 650; }
-tbody th, td { font-family: var(--mono); }
+tbody th, td, tfoot th, tfoot td { font-family: var(--mono); }
 tbody th { font-weight: 500; }
-tbody tr:last-child > * { border-bottom: 0; background: var(--surface); }
-td:nth-child(4) { color: var(--cyan); }
+tbody tr:last-child > * { border-bottom: 0; }
+#iteration-rows tr:last-child > *,
+.highlight-last-row tr:last-child > * { background: var(--surface); }
+#iteration-rows td:nth-child(4),
+.cell-accent { color: var(--cyan); }
+tfoot tr > * {
+  border-top: 2px solid var(--border);
+  border-bottom: 0;
+  background: var(--surface);
+  color: var(--heading);
+  font-weight: 650;
+}
 
 @media (min-width: 52rem) {
-  body { display: grid; grid-template-columns: 13.5rem minmax(0, 1fr); min-height: 100vh; }
+  body { display: grid; grid-template-columns: 14rem minmax(0, 1fr); min-height: 100vh; }
 }
 @media (min-width: 67rem) {
-  .workspace { grid-template-columns: minmax(17rem, .85fr) minmax(0, 2fr); }
+  .workspace { grid-template-columns: minmax(17.5rem, .88fr) minmax(0, 2fr); }
 }
 @media (max-width: 51.99rem) {
   .sidebar {
@@ -275,7 +305,7 @@ td:nth-child(4) { color: var(--cyan); }
 }
 
 
-/* Interpolación de Newton */
+/* Interpolación, Taylor y Ajuste de Curvas */
 
 .points-container {
   display: grid;
@@ -308,22 +338,48 @@ td:nth-child(4) { color: var(--cyan); }
 }
 
 .polynomial-label {
-  margin-top: .9rem;
   color: var(--text-subtle);
   font-size: .8rem;
   font-weight: 650;
 }
 
+.equation-container,
 #polynomial-container {
-  margin-top: .75rem;
-  padding-top: .75rem;
+  margin-top: .85rem;
+  padding-top: .8rem;
   border-top: 1px solid var(--border);
 }
 
+.equation-text,
 #polynomial-expression {
-  margin-top: .35rem;
-  line-height: 1.8;
+  margin-top: .3rem;
+  line-height: 1.7;
   overflow-wrap: anywhere;
+}
+
+.secondary-equation {
+  margin-top: .2rem;
+  color: var(--violet);
+  font: .82rem/1.5 var(--mono);
+  overflow-wrap: anywhere;
+}
+
+.sums-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem .9rem;
+  margin-top: .7rem;
+  padding: .55rem .7rem;
+  border: 1px solid var(--border);
+  border-radius: .25rem;
+  background: var(--background);
+  font: .79rem/1.4 var(--mono);
+  color: var(--text-subtle);
+}
+
+.sums-summary strong {
+  color: var(--heading);
+  font-weight: 600;
 }
 
 @media (max-width: 24rem) {
