@@ -8,8 +8,7 @@ Simulador universitario de métodos numéricos para estudiar algoritmos de aprox
 
 ## Estado actual (V0.4)
 
-- Incluye bisección, series de Taylor con cálculo de error, interpolación por Newton y Lagrange, y ajuste de curvas lineal y exponencial. El lanzador inicia FastAPI y Vite desde una terminal.
-- Quedan pendientes Newton-Raphson y secante.
+- Incluye bisección, Newton-Raphson, secante, series de Taylor con cálculo de error, interpolación por Newton y Lagrange, y ajuste de curvas lineal y exponencial. El lanzador inicia FastAPI y Vite desde una terminal.
 - El equipo está formado por cuatro estudiantes. Sus nombres quedan por completar.
 
 La aplicación web continúa el prototipo de escritorio en PyQt6. El backend usa Python, FastAPI, Pydantic y Uvicorn. El frontend usa HTML5, CSS3, JavaScript con módulos ES, Vite y Plotly.js Basic. La interfaz usa `fetch()` para enviar y recibir JSON. Vite reenvía las solicitudes bajo `/api` a FastAPI.
@@ -79,6 +78,29 @@ El método converge si una evaluación da cero o si la cota es menor o igual a l
 
 Con el ejemplo cúbico, tolerancia `0.0001` y máximo de `100` iteraciones, el resultado es `1.52142333984375` en 14 pasos con cota `0.00006103515625`.
 
+## Newton-Raphson y secante
+
+Son métodos abiertos: no necesitan un intervalo con cambio de signo, convergen más rápido que la bisección, pero no garantizan la convergencia.
+
+| Método | Fórmula | Valores iniciales | Ejemplo cúbico, tolerancia `0.0001` |
+| --- | --- | --- | --- |
+| Newton-Raphson | xₙ₊₁ = xₙ − f(xₙ) / f′(xₙ) | `x₀` | `x₀ = 2`: `1.52137970973` en 4 pasos |
+| Secante | xₙ₊₁ = xₙ − f(xₙ)·(xₙ − xₙ₋₁) / (f(xₙ) − f(xₙ₋₁)) | `x₀`, `x₁` | `x₀ = 1`, `x₁ = 2`: `1.52137970798` en 6 pasos |
+
+Cada familia del catálogo define su derivada exacta para Newton-Raphson.
+
+| Familia | f′(x) |
+| --- | --- |
+| Cuadrática | 2·a·x + b |
+| Cúbica | 3·a·x² + 2·b·x + c |
+| Exponencial | a·b·e^(b·x) |
+| Logarítmica | a / x |
+| Trigonométrica | a·b·cos(b·x) |
+
+El error estimado es `|xₙ₊₁ − xₙ|` y el método converge si es menor o igual a la tolerancia, o si `f(xₙ₊₁)` da cero. Además de `exact_root`, `tolerance` e `iteration_limit`, hay dos motivos de parada sin convergencia: `zero_slope` cuando la tangente o la secante es horizontal (`f′(xₙ) = 0` o `f(xₙ) = f(xₙ₋₁)`) e `invalid_step` cuando la nueva aproximación sale del dominio o del rango numérico. Si eso ocurre en el primer paso, la API responde `422` con un mensaje que pide cambiar los valores iniciales.
+
+En estas páginas, los campos **Desde x** y **Hasta x** solo definen la ventana de la gráfica. La gráfica dibuja las rectas tangentes o secantes de cada paso y avisa si alguna aproximación queda fuera de la ventana.
+
 ## Arquitectura
 
 ```text
@@ -109,9 +131,11 @@ Consulta el contrato interactivo en [http://127.0.0.1:8000/docs](http://127.0.0.
 | Método y ruta | Respuesta |
 | --- | --- |
 | `GET /api/health` | `200` con `{"status":"ok"}` |
-| `GET /api/functions` | Identificadores de familias, fórmulas, coeficientes e intervalos predeterminados |
+| `GET /api/functions` | Identificadores de familias, fórmulas, derivadas, coeficientes e intervalos predeterminados |
 | `POST /api/functions/sample` | Listas `x` e `y` alineadas y `endpoint_values` para el extremo inferior y el superior |
 | `POST /api/methods/bisection` | Aproximación, evaluación de la función, error, convergencia e historial |
+| `POST /api/methods/newton-raphson` | Igual que bisección. Cada paso incluye `x`, `function_value`, `derivative_value`, `next_x`, `next_function_value` y `estimated_error` |
+| `POST /api/methods/secant` | Igual que bisección. Cada paso incluye `previous_x`, `x`, sus valores de `f`, `next_x`, `next_function_value` y `estimated_error` |
 | `GET /api/methods/taylor/functions` | Catálogo de familias con centro, punto de evaluación y orden predeterminados para Taylor |
 | `POST /api/methods/taylor` | Polinomio de Taylor, valor exacto, errores verdadero/relativo, cota de Lagrange, desglose por orden y curvas |
 | `POST /api/interpolation/divided-differences` | Tabla de diferencias divididas, coeficientes del polinomio de Newton y evaluación opcional |
@@ -136,7 +160,9 @@ Este cuerpo solicita la bisección del ejemplo cúbico.
 }
 ```
 
-Para obtener puntos con `/api/functions/sample`, envía el mismo cuerpo sin `tolerance` ni `max_iterations`. Envía exactamente los coeficientes que devuelve el catálogo para la familia. Los coeficientes y extremos deben ser finitos y el extremo inferior debe ser estrictamente menor que el superior. La tolerancia debe ser positiva y finita. El máximo de iteraciones admite enteros del 1 al 1000.
+Newton-Raphson recibe `family`, `coefficients`, `x0`, `tolerance` y `max_iterations`. La secante recibe además `x1`, que debe ser distinto de `x0`. Ninguno de los dos acepta el formato de expresión de la V0.1.
+
+Para obtener puntos con `/api/functions/sample`, envía el mismo cuerpo de la bisección sin `tolerance` ni `max_iterations`. Envía exactamente los coeficientes que devuelve el catálogo para la familia. Los coeficientes y extremos deben ser finitos y el extremo inferior debe ser estrictamente menor que el superior. La tolerancia debe ser positiva y finita. El máximo de iteraciones admite enteros del 1 al 1000.
 
 Bisección devuelve `root`, `function_value`, `iterations`, `estimated_error`, `converged`, `reason` e `history`. Los motivos de parada son `exact_root`, `tolerance`, `iteration_limit` y `precision_limit`. Cada paso conserva `iteration`, `a`, `b`, `midpoint`, `function_value` y `estimated_error`. Los límites de iteraciones y precisión producen un resultado `200` con `converged: false`. Las peticiones inválidas devuelven `422` con un mensaje o una lista de errores por campo en `detail`.
 

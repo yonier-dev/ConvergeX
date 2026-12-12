@@ -137,6 +137,7 @@ h1 {
   line-height: 1.1;
 }
 .page-heading p { max-width: 60ch; margin-top: .55rem; color: var(--text-subtle); }
+.page-heading .method-formula { color: var(--violet); font: .95rem/1.45 var(--mono); overflow-wrap: anywhere; }
 .workspace { display: grid; align-items: stretch; gap: 1rem; }
 .panel { min-width: 0; border: 1px solid var(--border); border-radius: .45rem; background: var(--surface); }
 .parameters, .chart-panel, .results, .history { padding: clamp(.85rem, 1.6vw, 1.25rem); }
@@ -190,6 +191,9 @@ select { margin-top: .35rem; }
 .coefficient-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(3.6rem, 1fr)); gap: .35rem; }
 .coefficient-grid label { font-family: var(--mono); }
 .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem .6rem; }
+.field-wide { grid-column: 1 / -1; }
+.general-formula.derivative-formula { margin-top: -.3rem; }
+.expression.derivative-formula { margin-top: .1rem; color: var(--violet); }
 .domain-note { color: var(--text-subtle); font-size: .77rem; margin-top: .4rem; }
 .calculate-button {
   display: block;
@@ -233,6 +237,8 @@ select { margin-top: .35rem; }
 .legend-error { width: .9rem; border-top: 2px dotted var(--warning); }
 .legend-interval { width: .8rem; height: .75rem; border: 1px dotted var(--violet); background: var(--interval-fill); }
 .legend-endpoint { width: .55rem; height: .55rem; border: 1.5px solid var(--violet); border-radius: 50%; }
+.legend-method-line { width: 1rem; border-top: 1.6px solid var(--violet); }
+.legend-iterate { width: .5rem; height: .5rem; background: var(--blue); border-radius: 50%; }
 .legend-point-filled { width: .55rem; height: .55rem; background: var(--violet); border: 1px solid var(--heading); border-radius: 50%; }
 .legend-diamond { width: .53rem; height: .53rem; transform: rotate(45deg); background: var(--success); }
 #plot-root-legend i { width: .53rem; height: .53rem; transform: rotate(45deg); background: var(--success); }

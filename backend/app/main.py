@@ -11,11 +11,15 @@ from app.routes.errors import router as errors_router
 from app.routes.functions import router as functions_router
 from app.routes.interpolation import router as interpolation_router  # Ruta para el metodo interpolation
 from app.routes.lagrange import router as lagrange_router
+from app.routes.newton_raphson import router as newton_raphson_router
+from app.routes.secante import router as secant_router
 from app.routes.taylor import router as taylor_router
 
 app = FastAPI(title="ConvergeX", version="0.4.0")
 app.include_router(errors_router, prefix="/api/errors", tags=["Teoría del error"])
 app.include_router(bisection_router, prefix="/api/methods", tags=["Búsqueda de raíces"])
+app.include_router(newton_raphson_router, prefix="/api/methods", tags=["Búsqueda de raíces"])
+app.include_router(secant_router, prefix="/api/methods", tags=["Búsqueda de raíces"])
 app.include_router(taylor_router, prefix="/api/methods", tags=["Series de Taylor"])
 app.include_router(curve_fitting_router, prefix="/api/methods", tags=["Ajuste de curvas"])
 app.include_router(functions_router, prefix="/api/functions", tags=["Familias de funciones"])

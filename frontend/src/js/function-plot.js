@@ -1,6 +1,9 @@
 import Plotly from 'plotly.js-basic-dist-min';
 
-export function createFunctionPlot(element, controls, rootLegend, onError) {
+// options.showInterval: sombrea [lower_bound, upper_bound] y marca sus extremos (bisección).
+// options.overlay(result, color): devuelve trazas extra, por ejemplo tangentes o secantes.
+export function createFunctionPlot(element, controls, rootLegend, onError, options = {}) {
+  const { showInterval = true, overlay = null } = options;
   const css = getComputedStyle(document.documentElement);
   const color = (name) => css.getPropertyValue(`--${name}`).trim();
   const axes = {
@@ -24,22 +27,26 @@ export function createFunctionPlot(element, controls, rootLegend, onError) {
     if (sample) {
       const { lower_bound: lower, upper_bound: upper } = sample.parameters;
       const { x, y, endpoint_values: endpoints } = sample.points;
-      shapes.push({
-        type: 'rect', xref: 'x', yref: 'paper',
-        x0: lower, x1: upper, y0: 0, y1: 1,
-        layer: 'below', fillcolor: color('interval-fill'),
-        line: { color: color('violet'), width: 1, dash: 'dot' },
-      });
       traces.push({
         type: 'scatter', mode: 'lines', x, y, connectgaps: false,
         line: { color: color('cyan'), width: 2.5 },
         hovertemplate: 'x = %{x:.8g}<br>f(x) = %{y:.8g}<extra></extra>',
-      }, {
-        type: 'scatter', mode: 'markers', x: [lower, upper], y: [0, 0],
-        customdata: endpoints.map((value) => value === null ? 'indefinido' : value.toPrecision(8)),
-        marker: { color: color('violet'), size: 9, symbol: 'circle-open', line: { width: 2 } },
-        hovertemplate: 'Extremo x = %{x:.8g}<br>f(x) = %{customdata}<extra></extra>',
       });
+      if (showInterval) {
+        shapes.push({
+          type: 'rect', xref: 'x', yref: 'paper',
+          x0: lower, x1: upper, y0: 0, y1: 1,
+          layer: 'below', fillcolor: color('interval-fill'),
+          line: { color: color('violet'), width: 1, dash: 'dot' },
+        });
+        traces.push({
+          type: 'scatter', mode: 'markers', x: [lower, upper], y: [0, 0],
+          customdata: endpoints.map((value) => value === null ? 'indefinido' : value.toPrecision(8)),
+          marker: { color: color('violet'), size: 9, symbol: 'circle-open', line: { width: 2 } },
+          hovertemplate: 'Extremo x = %{x:.8g}<br>f(x) = %{customdata}<extra></extra>',
+        });
+      }
+      if (overlay) traces.push(...overlay(result, color));
     }
     if (sample && result) {
       traces.push({

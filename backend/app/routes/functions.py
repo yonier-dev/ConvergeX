@@ -17,6 +17,7 @@ def list_families():
             lower_bound=family.interval[0],
             upper_bound=family.interval[1],
             domain_start=family.domain_start,
+            derivative_formula=family.derivative_formula,
         )
         for identifier, family in FAMILIES.items()
     ]

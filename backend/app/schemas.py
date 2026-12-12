@@ -5,6 +5,8 @@ from pydantic import BaseModel, ConfigDict, Discriminator, Field, FiniteFloat, T
 from app.methods.error_analysis import ErrorKind
 from app.methods.biseccion import MAX_ITERATIONS, StopReason
 from app.methods.curve_fitting import MAX_FITTING_POINTS, CurveModel
+from app.methods.newton_raphson import NewtonStopReason
+from app.methods.secante import SecantStopReason
 from app.methods.taylor import MAX_TAYLOR_ORDER
 from app.utils.expressions import MAX_EXPRESSION_LENGTH
 
@@ -54,6 +56,7 @@ class FamilyResponse(BaseModel):
     lower_bound: float
     upper_bound: float
     domain_start: float | None
+    derivative_formula: str
 
 
 class SampleResponse(BaseModel):
@@ -79,6 +82,68 @@ class BisectionResponse(BaseModel):
     converged: bool
     reason: StopReason
     history: list[IterationResponse]
+
+
+class OpenMethodRequest(BaseModel):
+    """Campos comunes de los métodos abiertos (Newton-Raphson y secante)."""
+
+    model_config = ConfigDict(strict=True, extra="forbid")
+
+    family: str = Field(min_length=1, max_length=24)
+    coefficients: dict[str, FiniteFloat] = Field(min_length=2, max_length=4)
+    tolerance: FiniteFloat = Field(gt=0)
+    max_iterations: int = Field(ge=1, le=MAX_ITERATIONS)
+
+
+class NewtonRaphsonRequest(OpenMethodRequest):
+    x0: FiniteFloat
+
+
+class SecantRequest(OpenMethodRequest):
+    x0: FiniteFloat
+    x1: FiniteFloat
+
+
+class NewtonIterationResponse(BaseModel):
+    iteration: int
+    x: float
+    function_value: float
+    derivative_value: float
+    next_x: float
+    next_function_value: float
+    estimated_error: float
+
+
+class NewtonRaphsonResponse(BaseModel):
+    root: float
+    function_value: float
+    iterations: int
+    estimated_error: float
+    converged: bool
+    reason: NewtonStopReason
+    history: list[NewtonIterationResponse]
+
+
+class SecantIterationResponse(BaseModel):
+    iteration: int
+    previous_x: float
+    x: float
+    previous_function_value: float
+    function_value: float
+    next_x: float
+    next_function_value: float
+    estimated_error: float
+
+
+class SecantResponse(BaseModel):
+    root: float
+    function_value: float
+    iterations: int
+    estimated_error: float
+    converged: bool
+    reason: SecantStopReason
+    history: list[SecantIterationResponse]
+
 
 class InterpolationPoint(BaseModel):#Punto x ,y Ingresado por el usuario
     model_config = ConfigDict(strict=True, extra="forbid")

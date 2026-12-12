@@ -10,6 +10,8 @@ export default defineConfig({
       input: {
         errors: resolve(rootDir, 'error-analysis.html'),
         main: resolve(rootDir, 'index.html'),
+        newtonRaphson: resolve(rootDir, 'newton-raphson.html'),
+        secant: resolve(rootDir, 'secante.html'),
         taylor: resolve(rootDir, 'taylor.html'),
         lagrange: resolve(rootDir, 'lagrange.html'),
         interpolation: resolve(rootDir, 'interpolation.html'),
