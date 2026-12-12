@@ -98,3 +98,12 @@ class DividedDifferencesResponse(BaseModel):#Representa resultados que devuelve 
     evaluation_point: float | None
     evaluation_result: float | None
 
+class LagrangeResponse(BaseModel):
+    x_values: list[float]
+    y_values: list[float]
+    basis_polynomials: list[list[float]]
+    coefficients: list[float]
+    evaluation_point: float | None
+    evaluation_result: float | None
+
+
