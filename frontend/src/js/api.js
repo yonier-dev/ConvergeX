@@ -64,3 +64,6 @@ export const solveCurveFitting = (parameters, signal) =>
 
 export const solveLagrange = (parameters, signal) =>
   request('/api/interpolation/lagrange', parameters, signal);
+
+export const calculateError = (parameters, signal) =>
+  request('/api/errors/calculate', parameters, signal);

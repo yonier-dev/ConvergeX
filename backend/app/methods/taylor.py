@@ -4,6 +4,8 @@ import math
 from collections.abc import Callable
 from dataclasses import dataclass
 
+from app.methods.error_analysis import absolute_difference
+
 MAX_TAYLOR_ORDER = 20
 TAYLOR_SAMPLE_COUNT = 401
 
@@ -553,8 +555,8 @@ def calculate_taylor_series(
         term_value = _ensure_finite(coeff * dx_power, f"el término de orden {k}")
         previous_sum = partial_sum
         partial_sum = _ensure_finite(partial_sum + term_value, f"la suma parcial de orden {k}")
-        abs_err = _ensure_finite(abs(exact_value - partial_sum), "el error absoluto")
-        approx_err = None if k == 0 else _ensure_finite(abs(partial_sum - previous_sum), "el error aproximado")
+        abs_err = _ensure_finite(absolute_difference(exact_value, partial_sum), "el error absoluto")
+        approx_err = None if k == 0 else _ensure_finite(absolute_difference(partial_sum, previous_sum), "el error aproximado")
 
         terms.append(
             TaylorTerm(

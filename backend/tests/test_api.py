@@ -207,3 +207,37 @@ def test_muestreo_evitar_desbordamientos_y_rechazar_intervalo_invertido():
 
     response = request("POST", "/api/functions/sample", json={**parameters, "lower_bound": 2})
     assert response.status_code == 422
+
+
+@pytest.mark.parametrize(("kind", "first", "second", "expected"), [
+    ("absolute", 10, 9, 1),
+    ("relative", -10, -9, 0.1),
+    ("percentage", 10, 9, 10),
+    ("approx_absolute", 8, 10, 2),
+    ("approx_relative", 8, 10, 0.2),
+    ("bound", 1, 2, 0.5),
+])
+def test_calculos_de_error(kind, first, second, expected):
+    response = request("POST", "/api/errors/calculate", json={
+        "kind": kind, "first": first, "second": second, "bracket_confirmed": True,
+    })
+    assert response.status_code == 200
+    result = response.json()
+    assert result["result"] == pytest.approx(expected)
+    assert result["formula"] and result["substitution"]
+
+
+@pytest.mark.parametrize(("kind", "first", "second", "confirmed"), [
+    ("relative", 0, 0, False),
+    ("percentage", 0, 1, False),
+    ("approx_relative", 1, 0, False),
+    ("bound", 1, 2, False),
+    ("bound", 2, 1, True),
+    ("absolute", "1", 0, False),
+    ("absolute", 1e308, -1e308, False),
+])
+def test_calculos_de_error_invalidos(kind, first, second, confirmed):
+    response = request("POST", "/api/errors/calculate", json={
+        "kind": kind, "first": first, "second": second, "bracket_confirmed": confirmed,
+    })
+    assert response.status_code == 422

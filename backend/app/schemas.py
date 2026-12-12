@@ -2,6 +2,7 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Discriminator, Field, FiniteFloat, Tag
 
+from app.methods.error_analysis import ErrorKind
 from app.methods.biseccion import MAX_ITERATIONS, StopReason
 from app.methods.curve_fitting import MAX_FITTING_POINTS, CurveModel
 from app.methods.taylor import MAX_TAYLOR_ORDER
@@ -223,3 +224,18 @@ class LagrangeResponse(BaseModel):
     coefficients: list[float]
     evaluation_point: float | None
     evaluation_result: float | None
+
+
+class ErrorRequest(BaseModel):
+    model_config = ConfigDict(strict=True, extra="forbid")
+
+    kind: ErrorKind
+    first: FiniteFloat
+    second: FiniteFloat
+    bracket_confirmed: bool = False
+
+
+class ErrorResponse(BaseModel):
+    formula: str
+    substitution: str
+    result: FiniteFloat

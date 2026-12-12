@@ -8,6 +8,7 @@ export default defineConfig({
   build: {
     rollupOptions: {
       input: {
+        errors: resolve(rootDir, 'error-analysis.html'),
         main: resolve(rootDir, 'index.html'),
         taylor: resolve(rootDir, 'taylor.html'),
         lagrange: resolve(rootDir, 'lagrange.html'),
