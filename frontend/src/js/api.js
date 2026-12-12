@@ -23,25 +23,69 @@ function formatFieldLocation(loc) {
   return label;
 }
 
+const STARTUP_BUDGET_MS = 90_000;
+const CATALOG_ATTEMPT_MS = 10_000;
+const RETRY_PAUSE_MS = 2000;
+const startupStatuses = new Set([502, 503, 504]);
+
+function pause(signal) {
+  return new Promise((resolve) => {
+    const finish = () => {
+      clearTimeout(timer);
+      signal.removeEventListener('abort', finish);
+      resolve();
+    };
+    const timer = setTimeout(finish, RETRY_PAUSE_MS);
+    signal.addEventListener('abort', finish, { once: true });
+    if (signal.aborted) finish();
+  });
+}
+
 async function request(path, parameters, signal) {
-  const timeout = AbortSignal.timeout(10000);
+  const isCatalog = !parameters;
+  const budget = AbortSignal.timeout(STARTUP_BUDGET_MS);
+  const deadline = signal ? AbortSignal.any([budget, signal]) : budget;
   let response;
-  try {
-    response = await fetch(path, {
-      method: parameters ? 'POST' : 'GET',
-      ...(parameters && {
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(parameters),
-      }),
-      signal: signal ? AbortSignal.any([timeout, signal]) : timeout,
-    });
-  } catch (error) {
-    if (signal?.aborted) throw error;
-    throw new Error('La API no respondió. Comprueba que el backend esté en ejecución.');
+  let data;
+
+  while (!deadline.aborted) {
+    const attempt = isCatalog
+      ? AbortSignal.any([deadline, AbortSignal.timeout(CATALOG_ATTEMPT_MS)])
+      : deadline;
+    try {
+      response = await fetch(path, {
+        method: isCatalog ? 'GET' : 'POST',
+        ...(parameters && {
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(parameters),
+        }),
+        signal: attempt,
+      });
+      // El proxy puede responder con una página HTML mientras despierta el servicio.
+      const loadingPage = response.ok && response.headers.get('content-type')?.includes('text/html');
+      if (!startupStatuses.has(response.status) && !loadingPage) {
+        data = await response.json();
+        break;
+      }
+    } catch {
+      signal?.throwIfAborted();
+      // Si ya hay una respuesta definitiva, un JSON inválido no merece un reintento.
+      if (response && !attempt.aborted) break;
+    }
+
+    if (!isCatalog) break;
+    response = undefined;
+    await pause(deadline);
   }
 
-  const data = await response.json().catch(() => null);
-  if (response.ok && data) return data;
+  signal?.throwIfAborted();
+  if (response?.ok && data) return data;
+  if (!response || deadline.aborted || startupStatuses.has(response.status) ||
+      response.headers.get('content-type')?.includes('text/html')) {
+    throw new Error(isCatalog
+      ? 'El servicio no respondió. Si acaba de iniciarse, espera un momento y recarga la página.'
+      : 'El servicio no completó el cálculo. Espera un momento y vuelve a intentarlo.');
+  }
   if (typeof data?.detail === 'string') throw new Error(data.detail);
   if (Array.isArray(data?.detail)) {
     const messages = data.detail.map(({ loc, msg }) => {

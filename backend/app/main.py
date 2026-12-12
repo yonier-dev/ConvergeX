@@ -1,6 +1,10 @@
+import os
+from pathlib import Path
+
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 #fastapi dev app/main.py para montar servidor
 #http://127.0.0.1:5173/#main
@@ -79,3 +83,12 @@ async def validation_error(request: Request, exc: RequestValidationError) -> JSO
 @app.get("/api/health", tags=["Sistema"], summary="Comprobar el estado de la API")
 def health() -> dict[str, str]:
     return {"status": "ok"}
+
+
+static_dir = os.environ.get("CONVERGEX_STATIC_DIR")
+if static_dir:
+    frontend = Path(static_dir)
+    if not (frontend / "index.html").is_file():
+        raise RuntimeError(f"No se encontró el frontend compilado en {frontend}.")
+    # Registrar el montaje al final mantiene la prioridad de la API y Swagger.
+    app.mount("/", StaticFiles(directory=frontend, html=True), name="frontend")

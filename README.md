@@ -6,7 +6,7 @@
 
 **Laboratorio interactivo de métodos numéricos para estudiantes y docentes de matemáticas.** ConvergeX permite explorar cómo se aproxima una raíz, cómo se interpola un conjunto de puntos y cómo se mide el error. El objetivo académico es comparar procedimientos y entender sus resultados mediante ejemplos editables, tablas de cálculo y gráficas.
 
-[Instalación](#descarga-e-instalación-local) · [Métodos](#métodos-disponibles) · [Galería](#galería) · [API](#api) · [Pruebas](#pruebas-y-compilación) · [Despliegue](#propuesta-de-despliegue)
+[Instalación](#descarga-e-instalación-local) · [Métodos](#métodos-disponibles) · [Galería](#galería) · [API](#api) · [Pruebas](#pruebas-y-compilación) · [Despliegue](#despliegue-en-render)
 
 ![Bisección con el intervalo inicial, el marcador de la raíz y el historial de iteraciones](docs/screenshots/biseccion.webp)
 
@@ -150,6 +150,7 @@ Tras instalar las dependencias, ejecuta desde la raíz del proyecto:
 **Linux y macOS**
 ```sh
 (cd backend && .venv/bin/python -m pytest)
+node --test frontend/tests/api.test.js
 npm --prefix frontend run build
 ```
 
@@ -158,37 +159,45 @@ npm --prefix frontend run build
 cd backend
 .venv\Scripts\python.exe -m pytest
 cd ..
+node --test frontend/tests/api.test.js
 npm --prefix frontend run build
 ```
 
 Vite genera las ocho páginas y sus recursos en `frontend/dist/`.
 
-## Propuesta de despliegue
+## Despliegue en Render
 
-Para una demo pública de portafolio, la opción recomendada es **un servicio web de Render** que entregue las páginas compiladas y la API FastAPI bajo el mismo dominio. Así se mantienen las llamadas relativas a `/api` y la navegación entre páginas. El plan gratuito puede tardar alrededor de un minuto en reactivarse después de 15 minutos sin tráfico. [Servicios web de Render](https://render.com/docs/web-services) · [Límites del plan gratuito](https://render.com/docs/free)
+ConvergeX está preparado para un **único servicio web Docker**. El [Dockerfile](Dockerfile) compila las ocho páginas con Vite y copia el resultado a la imagen de Python. FastAPI sirve las páginas y sus recursos después de registrar las rutas de la API. El navegador usa rutas relativas a `/api` en el mismo dominio, sin configuración adicional de CORS. [Docker en Render](https://render.com/docs/docker)
 
-<details>
-<summary>Comparación de plataformas y cambios propuestos</summary>
+### Publicar desde el panel
 
-| Plataforma | Viabilidad y límites |
-| --- | --- |
-| **GitHub Pages** | Alojamiento estático gratuito para repositorios públicos. FastAPI necesita otro alojamiento. Para un sitio bajo `/ConvergeX/`, hay que configurar `base` en Vite, adaptar los enlaces internos absolutos y apuntar la API a un dominio HTTPS externo. El sitio publicado admite hasta 1 GB. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) · [Límites](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) · [Guía de Vite](https://vite.dev/guide/static-deploy.html) |
-| **Vercel** | Puede alojar el resultado de Vite y ejecutar FastAPI como función. La estructura actual requiere definir cómo se construyen ambas partes y cómo se enruta `/api/*`. Una opción es separar los proyectos y configurar una reescritura en `vercel.json`. Hobby es gratuito sujeto a sus condiciones y cuotas. Con Fluid Compute, Hobby admite hasta 300 s por función y el límite habitual del cuerpo de petición o respuesta es de 4.5 MB. [FastAPI](https://vercel.com/kb/guide/ship-a-fastapi-app-on-vercel) · [Hobby](https://vercel.com/docs/plans/hobby) · [Duración](https://vercel.com/docs/functions/configuring-functions/duration) · [Límites](https://vercel.com/docs/functions/limitations) |
-| **Render** | FastAPI puede servir las ocho páginas desde un único Web Service. El plan gratuito asigna 750 horas de instancia mensuales por espacio de trabajo y tiene cuotas de transferencia y compilación. Tras suspenderse por inactividad, el arranque en frío puede superar los 10 s que hoy espera el cliente. [Límites del plan gratuito](https://render.com/docs/free) |
-| **Railway** | Puede servir FastAPI y los archivos estáticos en un solo servicio, usando el puerto asignado y un dominio HTTPS. El plan Free está sujeto a un crédito mensual de uso y a sus límites de recursos. La red pública puede cerrar una petición tras cinco minutos sin transferencia. [FastAPI](https://railway.com/guides/fastapi) · [Planes](https://docs.railway.com/pricing/plans) · [Límites de red](https://docs.railway.com/networking/public-networking/specs-and-limits) |
+1. Cuando decidas publicar, sube estos archivos a la rama de GitHub que desplegarás. Debe incluir `render.yaml`, `Dockerfile`, `backend/` y `frontend/`.
+2. Abre el [panel de Render](https://dashboard.render.com/) y elige **New → Blueprint**. Conecta GitHub si hace falta y pulsa **Connect** junto a **ConvergeX**.
+3. Indica un nombre para el Blueprint, selecciona la rama que contiene los cambios y deja `render.yaml` como **Blueprint Path**. Revisa la vista previa y confirma **Deploy Blueprint**. Debe aparecer un solo servicio **Web Service**, con runtime **Docker**, plan **Free** y comprobación de estado `/api/health`. [Guía de Blueprints](https://render.com/docs/infrastructure-as-code)
+4. Abre el servicio creado y espera a que el despliegue figure como **Live**. Usa la URL que muestra Render. Comprueba la página principal, añade `/api/health` a esa misma URL para verificar que devuelve `{"status":"ok"}` y realiza un cálculo desde el navegador.
 
-El proxy de Vite existe durante el desarrollo. El build genera HTML, CSS y JavaScript, y las peticiones relativas a `/api` siguen necesitando un servidor. Si la interfaz y la API usan orígenes distintos, configura `VITE_API_BASE_URL` en el build, adapta `frontend/src/js/api.js` y permite el origen exacto de la interfaz mediante CORS en FastAPI. Una variable `VITE_*` se incorpora al código público y debe contener solo configuración pública. [Variables de entorno en Vite](https://vite.dev/guide/env-and-mode.html) · [CORS en FastAPI](https://fastapi.tiangolo.com/tutorial/cors/)
+Si prefieres crear el servicio manualmente, elige **New → Web Service**, conecta el repositorio y selecciona la rama publicada. Usa **Docker** como lenguaje, **Free** como plan, la raíz del repositorio como directorio y `./Dockerfile` como ruta del Dockerfile. En **Advanced**, deja vacío **Docker Command** e indica `/api/health` en **Health Check Path**. Elige una de las dos formas de creación para evitar un servicio duplicado. [Configuración de Web Services](https://render.com/docs/web-services) · [Comprobaciones de estado](https://render.com/docs/health-checks)
 
-**Plan concreto para Render**
+Render proporciona `PORT` y el contenedor inicia Uvicorn en `0.0.0.0` usando ese valor. `CONVERGEX_STATIC_DIR` ya está definido en el Dockerfile. El servicio puede crearse con los valores del Blueprint, sin introducir variables de entorno en el panel.
 
-1. Crear un **`Dockerfile` multietapa** y un **`.dockerignore`**. La primera etapa usaría Node.js para ejecutar `npm ci` y `npm run build`. La segunda usaría Python 3.14, instalaría `backend/requirements.txt` y copiaría el backend y `frontend/dist/`. Excluir del contexto los entornos locales y las dependencias ya descargadas. [Docker en Render](https://render.com/docs/docker)
-2. Modificar **`backend/app/main.py`** para montar los archivos compilados en `/` mediante `StaticFiles(html=True)`, después de registrar las rutas API. Activar el montaje mediante una variable como `CONVERGEX_STATIC_DIR`. Mantener Vite y `run.py` para el trabajo local.
-3. Configurar un Web Service con rama `main`, comprobación de estado en `/api/health` y arranque desde `backend/` con `uvicorn app.main:app --host 0.0.0.0 --port "$PORT"`. Render proporciona `PORT`. La URL de la API y CORS no requieren configuración adicional al compartir origen.
-4. Adaptar el manejo de espera del catálogo inicial en **`frontend/src/js/api.js`** para el arranque en frío y ofrecer un reintento si el servicio aún está iniciando. Probar las ocho páginas, sus enlaces directos y al menos un cálculo por método tanto en un arranque en frío como con la instancia activa.
+### Arranque en frío y plan gratuito
 
-Esta propuesta se basa en el código actual y en la documentación de las plataformas. El despliegue queda pendiente de implementación y pruebas.
+Render suspende servicios gratuitos tras 15 minutos sin tráfico y su reactivación suele tardar alrededor de un minuto. La primera visita puede mostrar la pantalla de espera de Render antes de que se cargue ConvergeX. Si la aplicación ya está abierta, los catálogos reintentan respuestas transitorias dentro de un presupuesto de 90 segundos. Los cálculos esperan dentro del mismo límite y, si fallan, piden volver a intentarlo. El plan gratuito asigna 750 horas de instancia mensuales por espacio de trabajo y aplica cuotas de compilación y transferencia. [Límites del plan gratuito](https://render.com/docs/free)
 
-</details>
+### Simular producción en Arch Linux
+
+Con las dependencias instaladas y desde la raíz del repositorio, compila la interfaz y arranca solo Uvicorn:
+
+```sh
+npm --prefix frontend run build
+(
+  export CONVERGEX_STATIC_DIR="$PWD/frontend/dist" PORT=10000
+  cd backend
+  .venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port "$PORT"
+)
+```
+
+Abre [http://127.0.0.1:10000/](http://127.0.0.1:10000/). Aquí FastAPI sirve tanto la interfaz compilada como `/api`. Cierra con **Ctrl+C**. Para el desarrollo habitual, sigue usando `python3 run.py`. El lanzador local sigue usando Vite y FastAPI en sus puertos de desarrollo.
 
 ## Equipo y licencia
 
