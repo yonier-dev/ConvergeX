@@ -1,191 +1,156 @@
 # ConvergeX
 
-Simulador universitario de métodos numéricos para estudiar algoritmos de aproximación matemática. ConvergeX V0.4 reúne métodos numéricos con gráficas interactivas y resultados detallados.
+ConvergeX es un laboratorio de métodos numéricos que se abre en tu navegador. Está pensado para docentes y estudiantes de matemáticas que quieran encontrar raíces, interpolar datos o estudiar cómo cambia el error de una aproximación. Puedes introducir tus propios datos y seguir el cálculo con tablas y gráficas.
 
-![ConvergeX V0.2 calculando una raíz cúbica con la gráfica, el intervalo inicial y la aproximación](docs/convergex-v02.webp)
+La versión actual es **0.4.0**. Puedes usarla sin instalar Git, sin abrir un editor de código y sin saber programar.
 
-[Captura de la gráfica y el resultado en móvil](docs/convergex-v02-movil.webp)
+![Captura del ejemplo de bisección con la gráfica, el intervalo y las iteraciones](docs/convergex-v02.webp)
 
-## Estado actual (V0.4)
+*La captura corresponde a una versión anterior y muestra cómo se presenta el resultado de bisección.*
 
-- Incluye bisección, Newton-Raphson, secante, series de Taylor con cálculo de error, interpolación por Newton y Lagrange, y ajuste de curvas lineal y exponencial. El lanzador inicia FastAPI y Vite desde una terminal.
-- El equipo está formado por cuatro estudiantes. Sus nombres quedan por completar.
+## Funcionalidades
 
-La aplicación web continúa el prototipo de escritorio en PyQt6. El backend usa Python, FastAPI, Pydantic y Uvicorn. El frontend usa HTML5, CSS3, JavaScript con módulos ES, Vite y Plotly.js Basic. La interfaz usa `fetch()` para enviar y recibir JSON. Vite reenvía las solicitudes bajo `/api` a FastAPI.
+| Método | Para qué sirve |
+| --- | --- |
+| **Bisección** | Busca una raíz dividiendo un intervalo cuyos extremos tienen signos opuestos. |
+| **Newton-Raphson** | Busca una raíz a partir de un valor inicial, usando la pendiente de la función en cada paso. |
+| **Secante** | Busca una raíz a partir de dos valores iniciales, usando la recta que pasa por dos puntos de la función. |
+| **Interpolación de Newton** | Construye, mediante diferencias divididas, un polinomio que pasa por los puntos dados y permite evaluarlo en otro valor. |
+| **Interpolación de Lagrange** | Construye un polinomio que pasa por los puntos dados mediante una suma de polinomios base. |
+| **Series de Taylor** | Aproxima una función cerca de un punto y compara el resultado con el valor de la función. |
+| **Ajuste de curvas lineal y exponencial** | Encuentra una recta o una curva exponencial que represente la tendencia de un conjunto de datos. |
+| **Teoría del error** | Calcula errores absolutos, relativos, porcentuales y entre iteraciones. También calcula una cota para el punto medio de bisección cuando se cumplen sus condiciones. Muestra la fórmula y la sustitución de valores. |
 
-## Instalación inicial
+## Descargar el programa
 
-Necesitas Python 3.11 o posterior con `venv` y `pip`, y Node.js 22.12 o posterior con npm. Ejecuta los comandos en la raíz del repositorio recién clonado.
+1. Abre [ConvergeX en GitHub](https://github.com/yonier-dev/ConvergeX). Si aparece un selector de ramas, elige **main**.
+2. Pulsa el botón verde **Code** y luego **Download ZIP**. [Guía de descarga de GitHub](https://docs.github.com/es/repositories/working-with-files/using-files/downloading-files-from-github)
+3. Busca el archivo en **Descargas** y extráelo. Abre la carpeta extraída hasta que veas el archivo `run.py` y las carpetas `backend` y `frontend`. Usa esa carpeta en los pasos siguientes.
 
-**Linux (Bash o Zsh)**
+## Instalación por primera vez
 
-```sh
-python3 -m venv backend/.venv
-backend/.venv/bin/python -m pip install -r backend/requirements.txt
-npm --prefix frontend ci
-```
+Necesitas **Python** para hacer los cálculos y **Node.js** para iniciar la interfaz. **pip** y **npm** descargan las dependencias, que son las piezas que el programa necesita para funcionar. Necesitarás conexión a internet para descargarlas.
 
-**Windows (PowerShell)**
-
-```powershell
-py -3 -m venv backend/.venv
-.\backend\.venv\Scripts\python.exe -m pip install -r backend\requirements.txt
-npm.cmd --prefix frontend ci
-```
-
-Las versiones de Python están fijadas en `backend/requirements.txt`. El archivo `frontend/package-lock.json` permite reproducir la instalación de npm.
-
-## Ejecución desde una terminal
-
-```sh
-python run.py
-```
-
-Si tu sistema usa el comando `python3`, ejecuta `python3 run.py`. En Windows con el lanzador de Python puedes ejecutar `py -3 run.py`. El script usa el intérprete dentro de `backend/.venv` y el Vite de `frontend/node_modules`. Localiza las carpetas a partir de la ruta de `run.py`, por lo que también puedes invocarlo desde otro directorio.
-
-La aplicación abre en [http://127.0.0.1:5173/](http://127.0.0.1:5173/). Usa `python run.py --no-browser` para evitar que se abra automáticamente. El lanzador comprueba la API en el puerto **8000** y la comunicación a través de Vite en el **5173**. `Ctrl+C` detiene ambos servidores. Si uno falla, el lanzador detiene el otro y muestra el error.
-
-### Arranque independiente para desarrollo
-
-Desde la raíz, usa una terminal para cada proceso.
-
-| Proceso | Linux | Windows (PowerShell) |
+| Programa | Requisito | Qué elegir si vas a instalarlo |
 | --- | --- | --- |
-| FastAPI | `cd backend` y luego `.venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000` | `cd backend` y luego `.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000` |
-| Vite | `cd frontend` y luego `npm run dev` | `cd frontend` y luego `npm.cmd run dev` |
+| Python | 3.11 como mínimo, con `venv` y `pip` | Python 3.14 es la serie usada en la comprobación en Arch Linux. |
+| Node.js | 20.19 o posterior dentro de la serie 20, o 22.12 o posterior | Una versión LTS que cumpla el requisito y que incluya npm. |
 
-## Familias y ejemplos
+La **terminal** es una ventana donde puedes escribir instrucciones. Copia una línea a la vez, pulsa **Intro** y espera a que termine antes de seguir. Si un comando muestra un error, consulta [Solución de problemas](#solución-de-problemas-frecuentes).
 
-| Familia | Fórmula general | Ejemplo e intervalo inicial | Raíz de referencia |
-| --- | --- | --- | --- |
-| Cuadrática | a·x² + b·x + c | x² − 4 en [0, 3] | 2 |
-| Cúbica | a·x³ + b·x² + c·x + d | x³ − x − 2 en [1, 2] | 1.5213797068 |
-| Exponencial | a·e^(b·x) + c | e^x − 3 en [0, 2] | 1.0986122887 |
-| Logarítmica | a·ln(x) + b, con x > 0 | ln(x) − 1 en [0.5, 4] | 2.7182818285 |
-| Trigonométrica | a·sin(b·x) + c, en radianes | sin(x) − 0.5 en [0, 1.5] | 0.5235987756 |
+> La instalación y el arranque se probaron en **Arch Linux** con Python 3.14.10 y Node.js 26.15.0. El lanzador contempla Windows y macOS, y las instrucciones para esos sistemas se revisaron contra el código. Su ejecución no se probó en equipos con esos sistemas.
 
-Al abrir ConvergeX se grafica el ejemplo cúbico. Selecciona otra familia para cargar sus coeficientes e intervalo. Edita los valores o usa **Restaurar ejemplo** para recuperar los de la familia activa. Pulsa **Calcular raíz** para ver el resultado y la tabla de iteraciones.
+### Windows
 
-La gráfica sombrea el intervalo inicial y marca sus extremos sobre el eje horizontal. Al pasar el cursor por un extremo se muestra su evaluación, si está definida. El marcador de la aproximación se dibuja en `(x, f(x))`. El rombo verde indica convergencia y el rombo ámbar vacío indica la última aproximación cuando se alcanza un límite. Arrastra sobre la gráfica en modo **Zoom** o **Mover**, y pulsa **Restaurar vista** para recuperar la escala automática.
+1. Instala Python. Si el instalador ofrece **Add python.exe to PATH**, márcalo para que la terminal encuentre Python. [Descargar Python para Windows](https://www.python.org/downloads/windows/)
+2. Descarga y ejecuta el instalador **Windows Installer (.msi)** de Node.js. Conserva la opción de instalar npm. [Descargar Node.js](https://nodejs.org/en/download)
+3. En el **Explorador de archivos**, abre la carpeta extraída que contiene `run.py`. Haz clic en la barra de direcciones, escribe `cmd` y pulsa **Intro**. Se abrirá el **Símbolo del sistema** dentro de esa carpeta.
+4. Comprueba que los programas estén disponibles.
 
-Python calcula 401 puntos de la curva en el intervalo y un margen visual. Plotly dibuja esos puntos con el paquete local de npm. Los valores fuera del dominio o del rango numérico se envían como `null` y la curva deja un hueco. Un intervalo muy amplio o una función de alta frecuencia pueden requerir una ventana más estrecha para apreciar el detalle del muestreo.
+   ```bat
+   py -3 --version
+   node --version
+   npm --version
+   ```
 
-## Criterio de convergencia
+   Si `py -3` falla pero `python --version` muestra una versión compatible, usa `python` en lugar de `py -3` en esta guía.
+5. Instala las dependencias.
 
-Para una función continua en `[a, b]`, un cambio de signo garantiza que hay una raíz dentro del intervalo. En cada paso se calcula el punto medio `m` y se conserva el subintervalo que mantiene el cambio de signo. La cota teórica es `(b - a)/2`. El algoritmo usa `max(m - a, b - m)` para tener en cuenta el redondeo del punto medio.
+   ```bat
+   py -3 -m venv backend\.venv
+   backend\.venv\Scripts\python.exe -m pip install -r backend\requirements.txt
+   npm --prefix frontend ci
+   ```
 
-El método converge si una evaluación da cero o si la cota es menor o igual a la tolerancia. Una raíz en un extremo tiene cero iteraciones y error cero. Si se agotan las iteraciones o la precisión numérica impide reducir el intervalo antes de cumplir la tolerancia, se muestra la última aproximación sin marcarla como convergente.
+### Linux
 
-Con el ejemplo cúbico, tolerancia `0.0001` y máximo de `100` iteraciones, el resultado es `1.52142333984375` en 14 pasos con cota `0.00006103515625`.
+1. Abre el gestor de paquetes de tu distribución e instala Python con soporte para `venv` y `pip`, y Node.js con npm. En Arch Linux puedes consultar los paquetes oficiales [python](https://archlinux.org/packages/core/x86_64/python/), [nodejs](https://archlinux.org/packages/extra/x86_64/nodejs/) y [npm](https://archlinux.org/packages/extra/any/npm/). Si el Node.js que ofrece tu distribución es demasiado antiguo, consulta las [opciones oficiales de Node.js para Linux](https://nodejs.org/en/download).
+2. Abre la carpeta que contiene `run.py` en tu gestor de archivos y usa **Abrir en terminal** si está disponible. También puedes abrir la terminal, escribir `cd ` con un espacio al final, arrastrar la carpeta desde el gestor de archivos a la ventana de la terminal y pulsar **Intro**.
+3. Comprueba las versiones.
 
-## Newton-Raphson y secante
+   ```sh
+   python3 --version
+   node --version
+   npm --version
+   ```
 
-Son métodos abiertos: no necesitan un intervalo con cambio de signo, convergen más rápido que la bisección, pero no garantizan la convergencia.
+4. Instala las dependencias.
 
-| Método | Fórmula | Valores iniciales | Ejemplo cúbico, tolerancia `0.0001` |
-| --- | --- | --- | --- |
-| Newton-Raphson | xₙ₊₁ = xₙ − f(xₙ) / f′(xₙ) | `x₀` | `x₀ = 2`: `1.52137970973` en 4 pasos |
-| Secante | xₙ₊₁ = xₙ − f(xₙ)·(xₙ − xₙ₋₁) / (f(xₙ) − f(xₙ₋₁)) | `x₀`, `x₁` | `x₀ = 1`, `x₁ = 2`: `1.52137970798` en 6 pasos |
+   ```sh
+   python3 -m venv backend/.venv
+   backend/.venv/bin/python -m pip install -r backend/requirements.txt
+   npm --prefix frontend ci
+   ```
 
-Cada familia del catálogo define su derivada exacta para Newton-Raphson.
+### macOS
 
-| Familia | f′(x) |
+1. Descarga el instalador **macOS installer** de Python y ábrelo. [Descargar Python para macOS](https://www.python.org/downloads/macos/)
+2. Instala la versión LTS compatible de Node.js con el instalador **macOS Installer (.pkg)**. [Descargar Node.js](https://nodejs.org/en/download)
+3. Abre **Terminal** desde Spotlight. Escribe `cd ` con un espacio al final, arrastra desde Finder la carpeta que contiene `run.py` a la ventana de Terminal y pulsa **Intro**.
+4. Comprueba las versiones.
+
+   ```sh
+   python3 --version
+   node --version
+   npm --version
+   ```
+
+5. Instala las dependencias.
+
+   ```sh
+   python3 -m venv backend/.venv
+   backend/.venv/bin/python -m pip install -r backend/requirements.txt
+   npm --prefix frontend ci
+   ```
+
+## Cómo ejecutar ConvergeX
+
+1. Abre una terminal en la carpeta que contiene `run.py`, igual que en la instalación.
+2. Ejecuta el comando para tu sistema.
+
+   **Windows**
+   ```bat
+   py -3 run.py
+   ```
+
+   **Linux y macOS**
+   ```sh
+   python3 run.py
+   ```
+
+3. Cuando la terminal indique que ConvergeX está disponible, abre [http://127.0.0.1:5173/](http://127.0.0.1:5173/) si el navegador no se abre solo. Esa dirección corresponde a la aplicación en tu propio equipo. Mantén la terminal abierta mientras la usas.
+4. Para detener la aplicación, vuelve a la terminal y pulsa **Ctrl+C**. Para usarla otro día, repite únicamente los pasos de esta sección en la misma carpeta.
+
+## Cómo utilizar la aplicación
+
+1. **Elige un método** en el menú lateral. Para empezar, prueba **Bisección**.
+2. **Carga un ejemplo** con **Restaurar ejemplo** cuando esté disponible, o escribe tus propios datos. En bisección puedes usar la función cúbica con intervalo `[1, 2]` y tolerancia `0.0001`. En **Teoría del error**, elige **Error absoluto verdadero** e ingresa un valor verdadero de `10` y una aproximación de `9`.
+3. **Realiza el cálculo** con el botón del formulario. El ejemplo de bisección obtiene una raíz cercana a `1.52142` en 14 iteraciones. El ejemplo de error absoluto muestra `|10 − 9| = 1`.
+4. **Lee el resultado y la tabla.** Si aparece una tabla de iteraciones, cada fila muestra un paso del cálculo. Si la aplicación indica que el método no convergió, la última aproximación corresponde al último paso alcanzado.
+5. **Explora la gráfica** cuando esté disponible. Pasa el puntero sobre la curva para consultar valores. Usa **Zoom** o **Mover** y arrastra sobre la gráfica. Pulsa **Restaurar vista** para volver a la escala inicial.
+
+## Solución de problemas frecuentes
+
+| Problema | Qué hacer |
 | --- | --- |
-| Cuadrática | 2·a·x + b |
-| Cúbica | 3·a·x² + 2·b·x + c |
-| Exponencial | a·b·e^(b·x) |
-| Logarítmica | a / x |
-| Trigonométrica | a·b·cos(b·x) |
+| Python no se reconoce | Cierra y vuelve a abrir la terminal después de instalarlo. En Windows, prueba `py -3 --version` o `python --version`. En Linux y macOS, usa `python3 --version`. |
+| Node.js o npm no se reconocen | Abre una terminal nueva y prueba `node --version` y `npm --version`. Si falla alguno, revisa la instalación de Node.js y npm. En Arch Linux, npm es un paquete aparte. |
+| Faltan dependencias | Comprueba que estás en la carpeta que contiene `run.py`. Repite los comandos de instalación de dependencias de tu sistema con conexión a internet. |
+| Aparece «El puerto 8000 o 5173 ya está en uso» | Si ConvergeX ya está abierto en otra terminal, vuelve a esa ventana. Puedes usar la instancia que ya está funcionando o detenerla con **Ctrl+C** antes de volver a iniciar. Si el puerto pertenece a otro programa, cierra ese programa solo si sabes cuál es y puedes detenerlo. |
+| La página no abre | Espera el mensaje de disponibilidad, mantén la terminal abierta y comprueba que la dirección sea [http://127.0.0.1:5173/](http://127.0.0.1:5173/). Si la terminal mostró un error, revisa la primera línea que lo describe. |
+| El navegador no se abre automáticamente | Abre tu navegador habitual y pega [http://127.0.0.1:5173/](http://127.0.0.1:5173/) en la barra de direcciones. Si prefieres abrirlo siempre a mano, añade `--no-browser` al comando de inicio. |
 
-El error estimado es `|xₙ₊₁ − xₙ|` y el método converge si es menor o igual a la tolerancia, o si `f(xₙ₊₁)` da cero. Además de `exact_root`, `tolerance` e `iteration_limit`, hay dos motivos de parada sin convergencia: `zero_slope` cuando la tangente o la secante es horizontal (`f′(xₙ) = 0` o `f(xₙ) = f(xₙ₋₁)`) e `invalid_step` cuando la nueva aproximación sale del dominio o del rango numérico. Si eso ocurre en el primer paso, la API responde `422` con un mensaje que pide cambiar los valores iniciales.
+## Información del proyecto
 
-En estas páginas, los campos **Desde x** y **Hasta x** solo definen la ventana de la gráfica. La gráfica dibuja las rectas tangentes o secantes de cada paso y avisa si alguna aproximación queda fuera de la ventana.
+ConvergeX nació como un proyecto universitario de métodos numéricos. Las contribuciones están registradas bajo los nombres **Yonier Vega**, **Andros-Q**, **Carp-Mesa** y **Carlos Humberto Gutierrez Mejia**. Se conservan los nombres y alias tal como aparecen en el historial.
 
-## Arquitectura
+Python y FastAPI realizan los cálculos. La interfaz usa HTML, CSS y JavaScript, con Vite para iniciarla y Plotly.js para las gráficas.
 
-```text
-ConvergeX/
-├── run.py
-├── backend/
-│   ├── app/
-│   │   ├── main.py y schemas.py  # Aplicación y contratos JSON
-│   │   ├── methods/             # Bisección, catálogo y muestreo
-│   │   ├── routes/              # Endpoints HTTP
-│   │   └── utils/expressions.py # Evaluador restringido de la V0.1
-│   ├── tests/
-│   └── requirements.txt
-├── frontend/
-│   ├── index.html
-│   ├── src/css/styles.css
-│   ├── src/js/                  # API, gráfica reutilizable y formulario
-│   ├── package.json
-│   ├── package-lock.json
-│   └── vite.config.js
-└── docs/                        # Capturas optimizadas
-```
-
-## API REST
-
-Consulta el contrato interactivo en [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs).
-
-| Método y ruta | Respuesta |
+| Archivo o carpeta | Contenido |
 | --- | --- |
-| `GET /api/health` | `200` con `{"status":"ok"}` |
-| `GET /api/functions` | Identificadores de familias, fórmulas, derivadas, coeficientes e intervalos predeterminados |
-| `POST /api/functions/sample` | Listas `x` e `y` alineadas y `endpoint_values` para el extremo inferior y el superior |
-| `POST /api/methods/bisection` | Aproximación, evaluación de la función, error, convergencia e historial |
-| `POST /api/methods/newton-raphson` | Igual que bisección. Cada paso incluye `x`, `function_value`, `derivative_value`, `next_x`, `next_function_value` y `estimated_error` |
-| `POST /api/methods/secant` | Igual que bisección. Cada paso incluye `previous_x`, `x`, sus valores de `f`, `next_x`, `next_function_value` y `estimated_error` |
-| `GET /api/methods/taylor/functions` | Catálogo de familias con centro, punto de evaluación y orden predeterminados para Taylor |
-| `POST /api/methods/taylor` | Polinomio de Taylor, valor exacto, errores verdadero/relativo, cota de Lagrange, desglose por orden y curvas |
-| `POST /api/interpolation/divided-differences` | Tabla de diferencias divididas, coeficientes del polinomio de Newton y evaluación opcional |
-| `POST /api/interpolation/lagrange` | Polinomio de Lagrange, bases y evaluación opcional |
-| `POST /api/methods/curve-fitting` | Parámetros de regresión lineal o exponencial, `R²`, sumatorias normales, tabla de residuos y curva ajustada |
+| `run.py` | Inicia la aplicación. |
+| `backend/` | Contiene los cálculos y sus pruebas. |
+| `frontend/` | Contiene las páginas y las gráficas. |
+| `docs/` | Contiene las capturas del proyecto. |
 
-Este cuerpo solicita la bisección del ejemplo cúbico.
-
-```json
-{
-  "family": "cubic",
-  "coefficients": {
-    "coefficient_a": 1,
-    "coefficient_b": 0,
-    "coefficient_c": -1,
-    "coefficient_d": -2
-  },
-  "lower_bound": 1,
-  "upper_bound": 2,
-  "tolerance": 0.0001,
-  "max_iterations": 100
-}
-```
-
-Newton-Raphson recibe `family`, `coefficients`, `x0`, `tolerance` y `max_iterations`. La secante recibe además `x1`, que debe ser distinto de `x0`. Ninguno de los dos acepta el formato de expresión de la V0.1.
-
-Para obtener puntos con `/api/functions/sample`, envía el mismo cuerpo de la bisección sin `tolerance` ni `max_iterations`. Envía exactamente los coeficientes que devuelve el catálogo para la familia. Los coeficientes y extremos deben ser finitos y el extremo inferior debe ser estrictamente menor que el superior. La tolerancia debe ser positiva y finita. El máximo de iteraciones admite enteros del 1 al 1000.
-
-Bisección devuelve `root`, `function_value`, `iterations`, `estimated_error`, `converged`, `reason` e `history`. Los motivos de parada son `exact_root`, `tolerance`, `iteration_limit` y `precision_limit`. Cada paso conserva `iteration`, `a`, `b`, `midpoint`, `function_value` y `estimated_error`. Los límites de iteraciones y precisión producen un resultado `200` con `converged: false`. Las peticiones inválidas devuelven `422` con un mensaje o una lista de errores por campo en `detail`.
-
-### Compatibilidad con la V0.1
-
-`POST /api/methods/bisection` también acepta `{"expression":"x^3-x-2","a":1,"b":2,"tolerance":0.0001,"max_iterations":100}`. El evaluador conserva la validación del árbol de sintaxis, con 200 caracteres, 64 nodos y 16 niveles como límites. Admite `x`, `pi`, `e`, paréntesis, números decimales o científicos, multiplicación explícita `*`, los operadores `+ - / ^ **` y las funciones `abs`, `sqrt`, `sin`, `cos`, `tan`, `exp`, `log` y `log10`.
-
-## Pruebas y compilación
-
-Desde `backend/` ejecuta `.venv/bin/python -m pytest` en Linux o `.\.venv\Scripts\python.exe -m pytest` en Windows. Sustituye `pytest` por `pip check` para comprobar el entorno. HTTPX ejecuta las pruebas de la API directamente contra FastAPI.
-
-Desde `frontend/` ejecuta `npm run build` para compilar la interfaz en `dist/`.
-
-## Cómo añadir un método
-
-1. Implementa la lógica matemática en un módulo propio de `backend/app/methods/`. Puedes reutilizar el catálogo si el método recibe una de las familias existentes.
-2. Define sus modelos de entrada y salida en `backend/app/schemas.py`.
-3. Agrega el endpoint en `backend/app/routes/` y registra su router bajo `/api/methods` en `backend/app/main.py`.
-4. Incorpora el formulario y la navegación en el frontend. Crea un módulo en `frontend/src/js/methods/` y reutiliza `function-plot.js` si el método necesita dibujar una función.
-5. Añade pruebas del algoritmo y de la API en `backend/tests/`.
-
-## Diseño y licencias
-
-La interfaz está inspirada en Tokyo Night. La jerarquía tipográfica y los criterios de composición siguen la skill `frontend-design` de Anthropic, consultada en la revisión `41bbe19d1a1a7eaab5e7bb9050a417e5c6cffc8f` y publicada bajo Apache 2.0. [Pautas de diseño](https://github.com/anthropics/skills/blob/41bbe19d1a1a7eaab5e7bb9050a417e5c6cffc8f/skills/frontend-design/SKILL.md) y [licencia](https://github.com/anthropics/skills/blob/41bbe19d1a1a7eaab5e7bb9050a417e5c6cffc8f/skills/frontend-design/LICENSE.txt).
-
-El proyecto conserva su [licencia original](LICENSE). La dependencia nueva es `plotly.js-basic-dist-min` 4.3.1, distribuida bajo licencia MIT. [Licencia de Plotly.js](https://github.com/plotly/plotly.js/blob/master/LICENSE).
+El código se publica con [licencia MIT](LICENSE).
