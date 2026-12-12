@@ -332,3 +332,33 @@ td:nth-child(4) { color: var(--cyan); }
   }
 }
 
+.basis-polynomials {
+  display: grid;
+  gap: .75rem;
+  margin-top: .8rem;
+}
+
+.basis-item {
+  padding: .85rem;
+  border: 1px solid var(--border);
+  border-radius: .4rem;
+  background: var(--background);
+}
+
+.basis-item h3 {
+  margin-bottom: .4rem;
+  color: var(--cyan);
+  font-size: .9rem;
+}
+
+.basis-item .expression {
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 48rem) {
+  .basis-polynomials {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+

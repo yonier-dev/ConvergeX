@@ -7,11 +7,13 @@ from fastapi.responses import JSONResponse
 
 from app.routes.biseccion import router as bisection_router
 from app.routes.functions import router as functions_router
-from app.routes.interpolation import router as interpolation_router #Ruta para el metodo interpolation
+from app.routes.interpolation import router as interpolation_router #Ruta para el metodo interpolation con diferencias divididas newton
+from app.routes.lagrange import router as lagrange_router #Ruta para el metodo interpolacion con lagrange
 
 app = FastAPI(title="ConvergeX", version="0.2.0")
 app.include_router(bisection_router, prefix="/api/methods", tags=["Búsqueda de raíces"])
 app.include_router(functions_router, prefix="/api/functions", tags=["Familias de funciones"])
+app.include_router(lagrange_router,prefix="/api/interpolation",tags=["Interpolación"],)
 
 _VALIDATION_MESSAGES = {
     "missing": "Campo obligatorio.",

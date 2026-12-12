@@ -45,3 +45,7 @@ export const solveBisection = (parameters, signal) => request('/api/methods/bise
 //Endpoint para comunicarme con diviciones divididas de newton
 export const solveDividedDifferences = (parameters, signal) =>
   request('/api/interpolation/divided-differences', parameters, signal);
+
+//Endpoint que se comunica con interpolacion con lagrange
+export const solveLagrange = (parameters, signal) =>
+  request('/api/interpolation/lagrange', parameters, signal);
