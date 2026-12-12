@@ -418,3 +418,9 @@ tfoot tr > * {
   }
 }
 
+
+.error-confirmation { display: flex; align-items: start; gap: .5rem; }
+.error-confirmation input { width: auto; min-height: 0; }
+.error-steps { display: grid; gap: .65rem; margin-top: .65rem; }
+.error-steps dt { color: var(--text-subtle); }
+.error-steps dd { overflow-wrap: anywhere; }

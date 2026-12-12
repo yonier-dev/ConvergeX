@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#1a1b26">
+    <style>:root { color-scheme: dark; background: #1a1b26; color: #c0caf5; }</style>
+    <link rel="stylesheet" href="/src/css/styles.css">
+    <title>Teoría del error | ConvergeX</title>
+    <script type="module" src="/src/js/errors-main.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Saltar al contenido</a>
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">∿</span>
+        <div>
+          <p class="brand-name">ConvergeX</p>
+          <p class="brand-caption">Métodos numéricos</p>
+        </div>
+      </div>
+      <nav aria-label="Métodos numéricos">
+        <div>
+          <h2>Aproximación</h2>
+          <ul>
+            <li><a class="nav-method" href="/taylor.html">Series de Taylor</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Búsqueda de raíces</h2>
+          <ul>
+            <li><a class="nav-method" href="/">Bisección</a></li>
+            <li class="pending-method"><span>Newton-Raphson</span> <small>Pendiente</small></li>
+            <li class="pending-method"><span>Secante</span> <small>Pendiente</small></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Interpolación</h2>
+          <ul>
+            <li><a class="nav-method" href="/lagrange.html">Lagrange</a></li>
+            <li><a class="nav-method" href="/interpolation.html">Newton por diferencias divididas</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Ajuste de curvas</h2>
+          <ul>
+            <li><a class="nav-method" href="/curve-fitting.html">Mínimos cuadrados</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Análisis numérico</h2>
+          <ul>
+            <li><a class="current-method" href="#main" aria-current="page">Teoría del error</a></li>
+          </ul>
+        </div>
+      </nav>
+      <p class="version">Versión 0.4</p>
+    </aside>
+
+    <main id="main" tabindex="-1">
+      <header class="page-heading">
+        <h1>Teoría del error</h1>
+        <p>Compara con un valor verdadero, mide el cambio entre iteraciones o acota el error del punto medio de bisección.</p>
+      </header>
+      <section class="parameters panel" aria-labelledby="parameters-title">
+        <h2 id="parameters-title">Datos del cálculo</h2>
+        <form id="error-form">
+          <label for="kind">Tipo de error</label>
+          <select id="kind" name="kind">
+            <option value="absolute">Error absoluto verdadero</option>
+            <option value="relative">Error relativo verdadero</option>
+            <option value="percentage">Error porcentual verdadero</option>
+            <option value="approx_absolute">Error absoluto aproximado entre iteraciones</option>
+            <option value="approx_relative">Error relativo aproximado entre iteraciones</option>
+            <option value="bound">Cota del punto medio de bisección</option>
+          </select>
+          <fieldset class="field-grid">
+            <div>
+              <label for="first" id="first-label">Valor verdadero</label>
+              <input id="first" name="first" type="number" step="any" required>
+            </div>
+            <div>
+              <label for="second" id="second-label">Aproximación</label>
+              <input id="second" name="second" type="number" step="any" required>
+            </div>
+          </fieldset>
+          <fieldset id="bracket" hidden>
+            <label class="error-confirmation">
+              <input name="bracket_confirmed" type="checkbox">
+              Confirmo que la función es continua en [a, b] y tiene signos opuestos en los extremos o vale cero en uno de ellos.
+            </label>
+          </fieldset>
+          <button class="calculate-button">Calcular</button>
+          <p id="form-error" class="form-error" role="alert"></p>
+        </form>
+      </section>
+      <section id="error-output" class="results panel" aria-labelledby="error-result-label" aria-live="polite" hidden>
+        <h2 id="error-result-label">Resultado</h2>
+        <dl class="error-steps">
+          <div><dt>Fórmula</dt><dd><code id="formula"></code></dd></div>
+          <div><dt>Sustitución</dt><dd><code id="substitution"></code></dd></div>
+          <div><dt>Valor numérico</dt><dd><code id="error-result"></code></dd></div>
+        </dl>
+      </section>
+    </main>
+  </body>
+</html>

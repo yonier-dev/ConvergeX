@@ -7,12 +7,14 @@ from fastapi.responses import JSONResponse
 
 from app.routes.biseccion import router as bisection_router
 from app.routes.curve_fitting import router as curve_fitting_router
+from app.routes.errors import router as errors_router
 from app.routes.functions import router as functions_router
 from app.routes.interpolation import router as interpolation_router  # Ruta para el metodo interpolation
 from app.routes.lagrange import router as lagrange_router
 from app.routes.taylor import router as taylor_router
 
 app = FastAPI(title="ConvergeX", version="0.4.0")
+app.include_router(errors_router, prefix="/api/errors", tags=["Teoría del error"])
 app.include_router(bisection_router, prefix="/api/methods", tags=["Búsqueda de raíces"])
 app.include_router(taylor_router, prefix="/api/methods", tags=["Series de Taylor"])
 app.include_router(curve_fitting_router, prefix="/api/methods", tags=["Ajuste de curvas"])

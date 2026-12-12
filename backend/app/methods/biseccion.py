@@ -5,6 +5,8 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Literal
 
+from app.methods.error_analysis import interval_midpoint, midpoint_bound
+
 MAX_ITERATIONS = 1000
 
 StopReason = Literal["exact_root", "tolerance", "iteration_limit", "precision_limit"]
@@ -65,10 +67,9 @@ def bisection(
     history: list[Iteration] = []
     reason: StopReason = "iteration_limit"
     for iteration in range(1, max_iterations + 1):
-        width = b - a
-        midpoint = a + width / 2 if math.isfinite(width) else a / 2 + b / 2
+        midpoint = interval_midpoint(a, b)
         value = _sample(function, midpoint)
-        error = 0 if value == 0 else max(midpoint - a, b - midpoint)
+        error = 0 if value == 0 else midpoint_bound(a, b, midpoint)
         history.append(Iteration(iteration, a, b, midpoint, value, error))
 
         if value == 0:
