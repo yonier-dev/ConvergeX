@@ -1,15 +1,15 @@
 # ConvergeX
 
-Simulador universitario de métodos numéricos para estudiar algoritmos de aproximación matemática. ConvergeX V0.2 combina bisección, una gráfica cartesiana interactiva y el historial de intervalos para comparar cómo influyen la tolerancia y el límite de iteraciones.
+Simulador universitario de métodos numéricos para estudiar algoritmos de aproximación matemática. ConvergeX V0.4 reúne métodos numéricos con gráficas interactivas y resultados detallados.
 
 ![ConvergeX V0.2 calculando una raíz cúbica con la gráfica, el intervalo inicial y la aproximación](docs/convergex-v02.webp)
 
 [Captura de la gráfica y el resultado en móvil](docs/convergex-v02-movil.webp)
 
-## Estado de la V0.2
+## Estado actual (V0.4)
 
-- La V0.2 ofrece bisección con cinco familias de funciones, coeficientes editables, gráfica interactiva e historial. El lanzador inicia FastAPI y Vite desde una terminal.
-- Quedan pendientes Newton-Raphson, secante, interpolación de Lagrange e interpolación de Newton. Las series de Taylor forman parte del alcance académico original.
+- Incluye bisección, series de Taylor con cálculo de error, interpolación por Newton y Lagrange, y ajuste de curvas lineal y exponencial. El lanzador inicia FastAPI y Vite desde una terminal.
+- Quedan pendientes Newton-Raphson y secante.
 - El equipo está formado por cuatro estudiantes. Sus nombres quedan por completar.
 
 La aplicación web continúa el prototipo de escritorio en PyQt6. El backend usa Python, FastAPI, Pydantic y Uvicorn. El frontend usa HTML5, CSS3, JavaScript con módulos ES, Vite y Plotly.js Basic. La interfaz usa `fetch()` para enviar y recibir JSON. Vite reenvía las solicitudes bajo `/api` a FastAPI.
@@ -112,6 +112,11 @@ Consulta el contrato interactivo en [http://127.0.0.1:8000/docs](http://127.0.0.
 | `GET /api/functions` | Identificadores de familias, fórmulas, coeficientes e intervalos predeterminados |
 | `POST /api/functions/sample` | Listas `x` e `y` alineadas y `endpoint_values` para el extremo inferior y el superior |
 | `POST /api/methods/bisection` | Aproximación, evaluación de la función, error, convergencia e historial |
+| `GET /api/methods/taylor/functions` | Catálogo de familias con centro, punto de evaluación y orden predeterminados para Taylor |
+| `POST /api/methods/taylor` | Polinomio de Taylor, valor exacto, errores verdadero/relativo, cota de Lagrange, desglose por orden y curvas |
+| `POST /api/interpolation/divided-differences` | Tabla de diferencias divididas, coeficientes del polinomio de Newton y evaluación opcional |
+| `POST /api/interpolation/lagrange` | Polinomio de Lagrange, bases y evaluación opcional |
+| `POST /api/methods/curve-fitting` | Parámetros de regresión lineal o exponencial, `R²`, sumatorias normales, tabla de residuos y curva ajustada |
 
 Este cuerpo solicita la bisección del ejemplo cúbico.
 

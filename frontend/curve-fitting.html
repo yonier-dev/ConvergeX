@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#1a1b26">
+    <title>Ajuste de curvas | ConvergeX</title>
+    <script type="module" src="/src/js/curve-fitting-main.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Saltar al contenido</a>
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">∿</span>
+        <div>
+          <p class="brand-name">ConvergeX</p>
+          <p class="brand-caption">Métodos numéricos</p>
+        </div>
+      </div>
+      <nav aria-label="Métodos numéricos">
+        <div>
+          <h2>Aproximación</h2>
+          <ul>
+            <li><a class="nav-method" href="/taylor.html">Series de Taylor</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Búsqueda de raíces</h2>
+          <ul>
+            <li><a class="nav-method" href="/">Bisección</a></li>
+            <li class="pending-method"><span>Newton-Raphson</span> <small>Pendiente</small></li>
+            <li class="pending-method"><span>Secante</span> <small>Pendiente</small></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Interpolación</h2>
+          <ul>
+            <li><a class="nav-method" href="/lagrange.html">Lagrange</a></li>
+            <li><a class="nav-method" href="/interpolation.html">Newton por diferencias divididas</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Ajuste de curvas</h2>
+          <ul>
+            <li><a class="current-method" href="#main" aria-current="page">Mínimos cuadrados</a></li>
+          </ul>
+        </div>
+      </nav>
+      <p class="version">Versión 0.4</p>
+    </aside>
+
+    <main id="main" tabindex="-1">
+      <header class="page-heading">
+        <h1>Ajuste de curvas por mínimos cuadrados</h1>
+        <p>Determina los parámetros óptimos de regresión lineal o exponencial minimizando la suma de los cuadrados de los residuos.</p>
+      </header>
+
+      <div class="workspace">
+        <section class="parameters panel" aria-labelledby="parameters-title">
+          <header class="section-heading">
+            <h2 id="parameters-title">Modelo y datos</h2>
+            <button id="example" class="text-button" type="button">Restaurar ejemplo</button>
+          </header>
+
+          <form id="fitting-form">
+            <fieldset>
+              <legend>Modelo matemático</legend>
+              <label class="visually-hidden" for="model">Modelo de ajuste</label>
+              <select id="model" name="model" required>
+                <option value="linear">Lineal por mínimos cuadrados</option>
+                <option value="exponential">Modelo exponencial linealizado</option>
+              </select>
+              <p id="general-formula" class="general-formula"></p>
+              <p id="domain-note" class="domain-note" hidden></p>
+            </fieldset>
+
+            <fieldset>
+              <legend>Nube de puntos observados</legend>
+              <div id="points-container" class="points-container"></div>
+              <button id="add-point" class="text-button" type="button">+ Agregar punto</button>
+            </fieldset>
+
+            <fieldset>
+              <legend>Predicción opcional</legend>
+              <div>
+                <label for="evaluation-point">Evaluar modelo en <code>x</code></label>
+                <input
+                  type="number"
+                  id="evaluation-point"
+                  name="evaluation_point"
+                  step="any"
+                  placeholder="Ej. 7"
+                >
+              </div>
+            </fieldset>
+
+            <button id="calculate" class="calculate-button" type="submit">Ajustar curva</button>
+            <p id="form-error" class="form-error" role="alert"></p>
+          </form>
+        </section>
+
+        <section class="chart-panel panel" aria-labelledby="chart-title">
+          <header class="section-heading">
+            <div class="chart-heading">
+              <h2 id="chart-title">Dispersión y curva de regresión</h2>
+              <p id="current-equation" class="expression"></p>
+            </div>
+            <div id="plot-controls" class="plot-controls" aria-label="Controles de la gráfica" role="group">
+              <button type="button" data-mode="zoom" aria-pressed="true" title="Arrastra para ampliar">Zoom</button>
+              <button type="button" data-mode="pan" aria-pressed="false" title="Arrastra para mover la gráfica">Mover</button>
+              <button type="button" data-reset>Restaurar vista</button>
+            </div>
+          </header>
+
+          <div
+            id="fitting-plot"
+            class="function-plot"
+            role="img"
+            aria-label="Gráfica de dispersión de los datos, curva ajustada y segmentos de residuos"
+          ></div>
+
+          <ul class="plot-legend" aria-label="Leyenda">
+            <li><i class="legend-line" aria-hidden="true"></i> Curva ajustada <code>ŷ(x)</code></li>
+            <li><i class="legend-point-filled" aria-hidden="true"></i> Datos observados</li>
+            <li><i class="legend-error" aria-hidden="true"></i> Residuos <code>eᵢ</code></li>
+            <li id="legend-evaluation" hidden><i class="legend-diamond" aria-hidden="true"></i> Predicción</li>
+          </ul>
+
+          <p id="plot-status" class="plot-status" role="status">Cargando el modelo de regresión…</p>
+        </section>
+      </div>
+
+      <section class="results panel" aria-labelledby="results-title">
+        <header class="section-heading">
+          <h2 id="results-title">Parámetros y bondad de ajuste</h2>
+          <p id="result-status" class="result-status" role="status">Ajusta los datos para consultar las métricas.</p>
+        </header>
+
+        <dl id="result-values" class="metrics" hidden>
+          <div class="root-value"><dt>Determinación <code>R²</code></dt><dd id="r-squared"></dd></div>
+          <div><dt id="param-a-label">Pendiente <code>a</code></dt><dd id="param-a"></dd></div>
+          <div><dt id="param-b-label">Intercepto <code>b</code></dt><dd id="param-b"></dd></div>
+          <div><dt>Error estándar <code>Sᵧ/ₓ</code></dt><dd id="standard-error"></dd></div>
+          <div><dt>Predicción <code>ŷ(x)</code></dt><dd id="evaluation-result"></dd></div>
+        </dl>
+
+        <div id="equation-container" class="equation-container" hidden>
+          <p class="polynomial-label">Ecuación del modelo ajustado</p>
+          <p id="fitted-equation" class="expression equation-text"></p>
+          <p id="linearized-equation" class="secondary-equation" hidden></p>
+          <div id="sums-summary" class="sums-summary" aria-label="Sumatorias de ecuaciones normales"></div>
+        </div>
+      </section>
+
+      <section id="history" class="history panel" aria-labelledby="history-title" hidden>
+        <header class="section-heading">
+          <h2 id="history-title">Tabla de residuos y errores cuadráticos</h2>
+          <p id="history-note">Comparación punto a punto entre observaciones reales y valores estimados.</p>
+        </header>
+
+        <div class="table-wrapper" role="region" aria-labelledby="history-title" tabindex="0">
+          <table aria-describedby="history-note">
+            <thead id="fitting-headers"></thead>
+            <tbody id="fitting-rows"></tbody>
+            <tfoot id="fitting-foot"></tfoot>
+          </table>
+        </div>
+      </section>
+
+      <noscript><p>Activa JavaScript para realizar ajustes de curvas con ConvergeX.</p></noscript>
+    </main>
+  </body>
+</html>

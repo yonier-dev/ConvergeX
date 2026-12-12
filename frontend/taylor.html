@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#1a1b26">
+    <title>Series de Taylor | ConvergeX</title>
+    <script type="module" src="/src/js/taylor-main.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Saltar al contenido</a>
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">∿</span>
+        <div>
+          <p class="brand-name">ConvergeX</p>
+          <p class="brand-caption">Métodos numéricos</p>
+        </div>
+      </div>
+      <nav aria-label="Métodos numéricos">
+        <div>
+          <h2>Aproximación</h2>
+          <ul>
+            <li><a class="current-method" href="#main" aria-current="page">Series de Taylor</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Búsqueda de raíces</h2>
+          <ul>
+            <li><a class="nav-method" href="/">Bisección</a></li>
+            <li class="pending-method"><span>Newton-Raphson</span> <small>Pendiente</small></li>
+            <li class="pending-method"><span>Secante</span> <small>Pendiente</small></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Interpolación</h2>
+          <ul>
+            <li><a class="nav-method" href="/lagrange.html">Lagrange</a></li>
+            <li><a class="nav-method" href="/interpolation.html">Newton por diferencias divididas</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Ajuste de curvas</h2>
+          <ul>
+            <li><a class="nav-method" href="/curve-fitting.html">Mínimos cuadrados</a></li>
+          </ul>
+        </div>
+      </nav>
+      <p class="version">Versión 0.4</p>
+    </aside>
+
+    <main id="main" tabindex="-1">
+      <header class="page-heading">
+        <h1>Series de Taylor y cálculo del error</h1>
+        <p>Aproxima una función diferenciable alrededor de un centro <code>x₀</code> y compara el error verdadero frente a la cota del resto de Lagrange.</p>
+      </header>
+
+      <div class="workspace">
+        <section class="parameters panel" aria-labelledby="parameters-title">
+          <header class="section-heading">
+            <h2 id="parameters-title">Parámetros</h2>
+            <button id="example" class="text-button" type="button" disabled>Restaurar ejemplo</button>
+          </header>
+          <form id="taylor-form">
+            <fieldset id="function-fields" disabled>
+              <legend>Función</legend>
+              <label class="visually-hidden" for="family">Familia de funciones</label>
+              <select id="family" name="family" required>
+                <option value="">Cargando familias…</option>
+              </select>
+              <p id="general-formula" class="general-formula"></p>
+              <div id="coefficient-fields" class="coefficient-grid"></div>
+              <p id="domain-note" class="domain-note" hidden></p>
+            </fieldset>
+
+            <fieldset>
+              <legend>Desarrollo y evaluación</legend>
+              <div class="field-grid">
+                <div>
+                  <label for="center">Centro <code>x₀</code></label>
+                  <input type="number" id="center" name="center" step="any" required>
+                </div>
+                <div>
+                  <label for="evaluation_point">Punto a evaluar <code>x</code></label>
+                  <input type="number" id="evaluation_point" name="evaluation_point" step="any" required>
+                </div>
+                <div>
+                  <label for="order">Orden del polinomio <code>n</code></label>
+                  <input type="number" id="order" name="order" value="4" min="0" max="20" step="1" required>
+                </div>
+              </div>
+            </fieldset>
+            <button id="calculate" class="calculate-button" type="submit" disabled>Calcular serie</button>
+            <p id="form-error" class="form-error" role="alert"></p>
+          </form>
+        </section>
+
+        <section class="chart-panel panel" aria-labelledby="chart-title">
+          <header class="section-heading">
+            <div class="chart-heading">
+              <h2 id="chart-title">Convergencia local del polinomio</h2>
+              <p id="current-expression" class="expression"></p>
+            </div>
+            <div id="plot-controls" class="plot-controls" aria-label="Controles de la gráfica" role="group">
+              <button type="button" data-mode="zoom" aria-pressed="true" title="Arrastra para ampliar">Zoom</button>
+              <button type="button" data-mode="pan" aria-pressed="false" title="Arrastra para mover la gráfica">Mover</button>
+              <button type="button" data-reset>Restaurar vista</button>
+            </div>
+          </header>
+          <div id="taylor-plot" class="function-plot" role="img" aria-label="Gráfica comparativa entre la función exacta y su polinomio de Taylor"></div>
+          <ul id="plot-legend" class="plot-legend" aria-label="Leyenda">
+            <li><i class="legend-line" aria-hidden="true"></i> Función exacta <code>f(x)</code></li>
+            <li><i class="legend-taylor" aria-hidden="true"></i> Polinomio <code>Tₙ(x)</code></li>
+            <li id="legend-partials" hidden><i class="legend-partial" aria-hidden="true"></i> Órdenes previos</li>
+            <li><i class="legend-endpoint" aria-hidden="true"></i> Centro <code>x₀</code></li>
+            <li><i class="legend-diamond" aria-hidden="true"></i> Aproximación <code>Tₙ(x)</code></li>
+            <li id="legend-error-bar" hidden><i class="legend-error" aria-hidden="true"></i> Error <code>|f(x) − Tₙ(x)|</code></li>
+          </ul>
+          <p id="plot-status" class="plot-status" role="status">Cargando la simulación…</p>
+        </section>
+      </div>
+
+      <section class="results panel" aria-labelledby="results-title">
+        <header class="section-heading">
+          <h2 id="results-title">Análisis de aproximación y error</h2>
+          <p id="result-status" class="result-status" role="status">Calcula la serie para ver las métricas de error.</p>
+        </header>
+        <dl id="result-values" class="metrics" hidden>
+          <div class="root-value"><dt id="approx-label">Aproximación <code>Tₙ(x)</code></dt><dd id="approximation"></dd></div>
+          <div><dt>Valor verdadero <code>f(x)</code></dt><dd id="exact-value"></dd></div>
+          <div><dt>Error verdadero <code>|Eₜ|</code></dt><dd id="absolute-error"></dd></div>
+          <div><dt>Error relativo <code>εₜ</code></dt><dd id="relative-error"></dd></div>
+          <div><dt>Cota de Lagrange <code>|Rₙ|</code></dt><dd id="truncation-bound"></dd></div>
+        </dl>
+        <div id="polynomial-container" class="equation-container" hidden>
+          <p class="polynomial-label">Polinomio de Taylor desarrollado</p>
+          <p id="polynomial-expression" class="expression equation-text"></p>
+        </div>
+      </section>
+
+      <section id="history" class="history panel" aria-labelledby="history-title" hidden>
+        <header class="section-heading">
+          <h2 id="history-title">Desglose término a término</h2>
+          <p id="history-note">Evolución de las sumas parciales y reducción del error por cada orden.</p>
+        </header>
+        <div id="table-wrapper" class="table-wrapper" role="region" aria-labelledby="history-title" tabindex="0">
+          <table aria-describedby="history-note">
+            <thead>
+              <tr>
+                <th scope="col">Orden <code>k</code></th>
+                <th scope="col">Derivada <code>f⁽ᵏ⁾(x₀)</code></th>
+                <th scope="col">Coeficiente <code>cₖ</code></th>
+                <th scope="col">Término <code>cₖ(x − x₀)ᵏ</code></th>
+                <th scope="col">Suma parcial <code>Tₖ(x)</code></th>
+                <th scope="col">Error verdadero <code>|Eₜ|</code></th>
+                <th scope="col">Error aprox. <code>|Eₐ|</code></th>
+              </tr>
+            </thead>
+            <tbody id="taylor-rows" class="highlight-last-row"></tbody>
+          </table>
+        </div>
+      </section>
+      <noscript><p>Activa JavaScript para estudiar series de Taylor con ConvergeX.</p></noscript>
+    </main>
+  </body>
+</html>

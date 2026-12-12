@@ -5,9 +5,21 @@ const fieldLabels = {
   upper_bound: 'Extremo superior',
   tolerance: 'Tolerancia',
   max_iterations: 'Máximo de iteraciones',
+  center: 'Centro x₀',
+  order: 'Orden n',
+  model: 'Modelo',
   points: 'Puntos',
   evaluation_point: 'Punto de evaluación',
 };
+
+function formatFieldLocation(loc) {
+  const label = fieldLabels[loc[1]];
+  if (loc[1] === 'points' && typeof loc[2] === 'number') {
+    const axis = loc[3] ? `, ${loc[3]}` : '';
+    return `Punto ${loc[2] + 1}${axis}`;
+  }
+  return label;
+}
 
 async function request(path, parameters, signal) {
   const timeout = AbortSignal.timeout(10000);
@@ -31,7 +43,7 @@ async function request(path, parameters, signal) {
   if (typeof data?.detail === 'string') throw new Error(data.detail);
   if (Array.isArray(data?.detail)) {
     const messages = data.detail.map(({ loc, msg }) => {
-      const label = fieldLabels[loc[1]];
+      const label = formatFieldLocation(loc);
       return label ? `${label}: ${msg}` : msg;
     });
     throw new Error(messages.join(' '));
@@ -42,10 +54,13 @@ async function request(path, parameters, signal) {
 export const listFamilies = () => request('/api/functions');
 export const sampleFunction = (parameters, signal) => request('/api/functions/sample', parameters, signal);
 export const solveBisection = (parameters, signal) => request('/api/methods/bisection', parameters, signal);
-//Endpoint para comunicarme con diviciones divididas de newton
 export const solveDividedDifferences = (parameters, signal) =>
   request('/api/interpolation/divided-differences', parameters, signal);
+export const listTaylorFamilies = () => request('/api/methods/taylor/functions');
+export const solveTaylor = (parameters, signal) => request('/api/methods/taylor', parameters, signal);
+export const solveCurveFitting = (parameters, signal) =>
+  request('/api/methods/curve-fitting', parameters, signal);
 
-//Endpoint que se comunica con interpolacion con lagrange
+
 export const solveLagrange = (parameters, signal) =>
   request('/api/interpolation/lagrange', parameters, signal);
