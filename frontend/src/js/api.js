@@ -5,6 +5,8 @@ const fieldLabels = {
   upper_bound: 'Extremo superior',
   tolerance: 'Tolerancia',
   max_iterations: 'Máximo de iteraciones',
+  x0: 'Valor inicial x₀',
+  x1: 'Valor inicial x₁',
   center: 'Centro x₀',
   order: 'Orden n',
   model: 'Modelo',
@@ -54,6 +56,9 @@ async function request(path, parameters, signal) {
 export const listFamilies = () => request('/api/functions');
 export const sampleFunction = (parameters, signal) => request('/api/functions/sample', parameters, signal);
 export const solveBisection = (parameters, signal) => request('/api/methods/bisection', parameters, signal);
+export const solveNewtonRaphson = (parameters, signal) =>
+  request('/api/methods/newton-raphson', parameters, signal);
+export const solveSecant = (parameters, signal) => request('/api/methods/secant', parameters, signal);
 export const solveDividedDifferences = (parameters, signal) =>
   request('/api/interpolation/divided-differences', parameters, signal);
 export const listTaylorFamilies = () => request('/api/methods/taylor/functions');
